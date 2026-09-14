@@ -90,7 +90,7 @@ export const portrait = {
 
 /** Small true facts. Editable; invent nothing. */
 export const personalFacts = [
-  { k: "Building from", v: "PKT" },
+  { k: "Building from", v: "USA" },
   { k: "Working with", v: "clients worldwide" },
   { k: "Usually in", v: "Figma + VS Code" },
 ] as const;
