@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { portfolioProjects } from "@/data/portfolio";
@@ -13,14 +13,18 @@ import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { prettyUrl, cx } from "@/lib/utils";
 import { Halftone, Plus } from "@/components/collage/Marks";
 import { useAiGuideOptional } from "@/context/AiGuideContext";
+import { useMediaQuery, TOUCH_PREVIEW_QUERY } from "@/lib/useMediaQuery";
+import type { PortfolioProject } from "@/data/projects";
 
 /**
  * The archive — every project, as type.
  *
  * Rows, not cards. The list is the composition; the screenshot only appears
  * when a row is pointed at, riding the cursor so the eye never has to travel
- * to find it. On touch, where there is no hover, every row still opens the
- * viewer — the preview is an enhancement, not the only way in.
+ * to find it. On phones and touch tablets, where there is no hover, a tap
+ * opens an inline preview drawer under the row instead (one at a time), and
+ * tells the AI guide about the project exactly as a desktop hover does. The
+ * full viewer or the live link only open from the drawer's own buttons.
  */
 export function PortfolioArchive() {
   const [hover, setHover] = useState<number | null>(null);
@@ -33,6 +37,39 @@ export function PortfolioArchive() {
   const reduce = useSafeReducedMotion();
   const listRef = useRef<HTMLDivElement>(null);
   const guide = useAiGuideOptional();
+  const touch = useMediaQuery(TOUCH_PREVIEW_QUERY);
+  /** Touch only: the row whose preview drawer is open. */
+  const [openRow, setOpenRow] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const openRowRef = useRef<number | null>(null);
+  useEffect(() => {
+    openRowRef.current = openRow;
+  }, [openRow]);
+
+  /* Leaving the section with a drawer open hands the guide back to the
+     page, so it doesn't keep pitching a project from another section. */
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !touch) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting && openRowRef.current !== null) {
+        setOpenRow(null);
+        guide?.leaveProjects();
+      }
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [touch, guide]);
+
+  const toggleRow = (i: number, p: PortfolioProject) => {
+    if (openRow === i) {
+      setOpenRow(null);
+      guide?.leaveProjects();
+    } else {
+      setOpenRow(i);
+      guide?.hoverProject(p);
+    }
+  };
 
   const px = useMotionValue(0);
   const py = useMotionValue(0);
@@ -78,6 +115,7 @@ export function PortfolioArchive() {
   return (
     <>
       <section
+        ref={sectionRef}
         id="work"
         className="theme-island section-y relative scroll-mt-24 overflow-hidden border-y border-[var(--line-paper)] bg-midnight text-paper"
         aria-labelledby="archive-heading"
@@ -110,32 +148,40 @@ export function PortfolioArchive() {
             ref={listRef}
             className="relative mt-[clamp(3rem,7vh,5rem)]"
             onPointerMove={onMove}
-            onPointerLeave={() => {
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "mouse") return;
               setHover(null);
               guide?.leaveProjects();
             }}
           >
             <ul id="archive-rows" className="relative z-10">
-              {visible.map((p, i) => (
+              {visible.map((p, i) => {
+                const drawerOpen = touch && openRow === i;
+                const kinds = (p.year ?? p.linkKind ?? "").split(" / ").filter(Boolean);
+                return (
                 <li key={p.slug} className="border-b border-white/20">
                   <button
                     type="button"
                     onPointerEnter={(e) => {
-                      if (e.pointerType !== "mouse") return;
+                      if (e.pointerType !== "mouse" || touch) return;
                       setHover(i);
                       guide?.hoverProject(p);
                     }}
                     onFocus={() => {
+                      if (touch) return;
                       setHover(i);
                       guide?.hoverProject(p);
                     }}
                     onBlur={() => {
+                      if (touch) return;
                       setHover(null);
                       guide?.leaveProjects();
                     }}
-                    onClick={(e) => openAt(i, e.currentTarget)}
+                    onClick={(e) => (touch ? toggleRow(i, p) : openAt(i, e.currentTarget))}
                     data-cursor={p.cursorTheme === "light" ? "view-light" : "view-dark"}
-                    aria-label={`${p.name}, ${p.category}${p.year ? `, ${p.year}` : ""}. Open preview.`}
+                    aria-expanded={touch ? drawerOpen : undefined}
+                    aria-controls={touch ? `archive-drawer-${p.slug}` : undefined}
+                    aria-label={`${p.name}, ${p.category}${p.year ? `, ${p.year}` : ""}. ${touch ? (drawerOpen ? "Hide preview." : "Show preview.") : "Open preview."}`}
                     className="group grid w-full grid-cols-12 items-baseline gap-x-4 gap-y-1 py-[clamp(0.95rem,1.9vh,1.5rem)] text-left md:gap-6"
                   >
                     <span
@@ -150,26 +196,70 @@ export function PortfolioArchive() {
 
                     <span
                       className={cx(
-                        "col-span-10 min-w-0 text-[clamp(1.15rem,2.2vw,1.9rem)] tracking-[-0.025em] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:col-span-5",
-                        hover === i ? "translate-x-2 font-medium" : "text-paper/90",
+                        "col-span-10 flex min-w-0 items-center justify-between gap-3 text-[clamp(1.15rem,2.2vw,1.9rem)] tracking-[-0.025em] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:col-span-5",
+                        hover === i || drawerOpen ? "translate-x-2 font-medium" : "text-paper/90",
                       )}
-                      style={hover === i ? { color: ROW_HUES[i % 4] } : undefined}
+                      style={hover === i || drawerOpen ? { color: ROW_HUES[i % 4] } : undefined}
                     >
-                      {p.name}
+                      <span className="min-w-0">{p.name}</span>
+                      {touch ? (
+                        <span
+                          aria-hidden="true"
+                          className={cx(
+                            "relative mr-2 h-3 w-3 shrink-0 text-paper/60 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                            drawerOpen && "rotate-45",
+                          )}
+                        >
+                          <span className="absolute left-0 top-1/2 h-px w-full bg-current" />
+                          <span className="absolute left-1/2 top-0 h-full w-px bg-current" />
+                        </span>
+                      ) : null}
                     </span>
 
-                    <span className="t-label col-span-10 col-start-3 text-paper/55 md:col-span-3 md:col-start-auto">
-                      {p.category}
+                    <span
+                      className={cx(
+                        "col-span-10 col-start-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 md:col-span-3 md:col-start-auto",
+                        !touch && "md:block",
+                      )}
+                    >
+                      <span className="t-label text-paper/55">{p.category}</span>
+                      {/* Touch: the link kinds as small pills on the category
+                          line, so they never stack into a narrow column. */}
+                      {kinds.map((k) => (
+                        <span
+                          key={k}
+                          className="t-meta whitespace-nowrap rounded-full border border-white/20 px-2 py-0.5 text-[0.62rem] text-paper/60 md:hidden"
+                        >
+                          {k}
+                        </span>
+                      ))}
                     </span>
 
-                    <span className="t-meta tnum col-span-10 col-start-3 text-left text-paper/45 md:col-span-3 md:col-start-auto md:whitespace-nowrap md:text-right">
+                    <span className="t-meta tnum hidden text-paper/45 md:col-span-3 md:block md:whitespace-nowrap md:text-right">
                       {/* No years were recorded, so the column carries the
                           kind of link instead — real data, never a guess. */}
                       {p.year ?? p.linkKind ?? ""}
                     </span>
                   </button>
+
+                  <AnimatePresence initial={false}>
+                    {drawerOpen ? (
+                      <motion.div
+                        key="drawer"
+                        id={`archive-drawer-${p.slug}`}
+                        initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                        exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <ProjectDrawer p={p} onCaseStudy={(el) => openAt(i, el)} />
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
                 </li>
-              ))}
+                );
+              })}
             </ul>
 
             {/* The preview rides the pointer. Behind the rows so the type
@@ -216,6 +306,10 @@ export function PortfolioArchive() {
               onClick={() => {
                 setExpanded((v) => !v);
                 setHover(null);
+                if (openRow !== null) {
+                  setOpenRow(null);
+                  guide?.leaveProjects();
+                }
               }}
               aria-expanded={expanded}
               aria-controls="archive-rows"
@@ -277,5 +371,81 @@ export function PortfolioArchive() {
         onIndexChange={setIndex}
       />
     </>
+  );
+}
+
+/** Touch preview drawer: the shot, what it is, and the only two ways out. */
+function ProjectDrawer({
+  p,
+  onCaseStudy,
+}: {
+  p: PortfolioProject;
+  onCaseStudy: (el: HTMLElement) => void;
+}) {
+  const shot = p.desktopImage || p.mobileImage;
+  return (
+    <div className="grid grid-cols-12 gap-x-4 pb-6 pt-1">
+      <div className="col-span-12 sm:col-span-10 sm:col-start-3">
+        <div className="relative border border-white/15 bg-white/[0.04] p-1.5 shadow-[0_24px_44px_-26px_rgba(0,0,0,0.8)]">
+          <div className="relative aspect-[16/10] overflow-hidden bg-ink-soft">
+            {shot ? (
+              <Image
+                src={shot}
+                alt={`${p.name} preview`}
+                fill
+                sizes="(max-width: 767px) 92vw, 70vw"
+                quality={72}
+                className="object-cover object-top"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <span className="t-display text-paper/20">{p.name.slice(0, 1)}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {p.summary ? (
+          <p className="mt-4 text-[0.95rem] leading-relaxed text-paper/75">{p.summary}</p>
+        ) : null}
+
+        {p.tech?.length ? (
+          <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="Tech stack">
+            {p.tech.slice(0, 6).map((t) => (
+              <li key={t} className="t-meta rounded-full bg-white/[0.08] px-2.5 py-1 text-[0.66rem] text-paper/70">
+                {t}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          {p.url ? (
+            <a
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-paper px-5 text-[0.92rem] font-medium text-ink transition-colors hover:bg-lime"
+            >
+              {p.linkLabel && p.linkKind !== "live" ? p.linkLabel : "Open Live Project"}
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          ) : null}
+          <button
+            type="button"
+            onClick={(e) => onCaseStudy(e.currentTarget)}
+            className={cx(
+              "inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[0.92rem] font-medium transition-colors",
+              p.url
+                ? "border border-white/25 text-paper hover:border-paper"
+                : "bg-paper text-ink hover:bg-lime",
+            )}
+          >
+            View Case Study
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

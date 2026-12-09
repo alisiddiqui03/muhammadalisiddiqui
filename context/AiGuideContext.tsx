@@ -63,7 +63,7 @@ export const SECTION_LINES: Record<GuideSection, GuideLine> = {
   },
   work: {
     id: "work",
-    text: "Hover over any project to preview it live, and I'll break down the tech and features Ali built!",
+    text: "Hover or tap any project to preview it, and I'll break down the tech and features Ali built!",
     pose: "beckon",
     chips: [STACK, TALK],
   },

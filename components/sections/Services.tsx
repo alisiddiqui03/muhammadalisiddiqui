@@ -10,6 +10,7 @@ import { Cursor, GridPatch, Plus } from "@/components/collage/Marks";
 import { cx } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { projects } from "@/data/projects";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 /**
  * Things I'm good at.
@@ -22,6 +23,10 @@ import { projects } from "@/data/projects";
  * the rest of the collage. The caption names that project and its real
  * stack, so the pairing illustrates the kind of work without claiming a
  * project used a technology it didn't.
+ *
+ * Below the desktop split (under 1024px) the side panel is hidden and the
+ * list becomes a single open accordion: the print opens directly under the
+ * tapped word, never at the foot of the section.
  */
 const AREAS = [
   {
@@ -75,6 +80,9 @@ const ALSO = ["REST APIs", "CI/CD", "Agile", "Testing"];
 
 export function Services() {
   const [active, setActive] = useState(0);
+  /** Accordion mode: which word is open (null when the user closed it). */
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const stacked = useMediaQuery("(max-width: 1023px)");
   const reduce = useSafeReducedMotion();
   const current = AREAS[active];
   const { px, py, onPointerMove, onPointerLeave } = usePointer();
@@ -120,17 +128,24 @@ export function Services() {
           {/* the words */}
           <ul className="lg:col-span-7">
             {AREAS.map((a, i) => {
-              const on = i === active;
+              const on = stacked ? openIdx === i : i === active;
               return (
                 <li key={a.id} className="border-b border-[var(--line-paper)]">
                   <button
                     type="button"
-                    onPointerEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                    onClick={() => setActive(i)}
-                    aria-current={on}
-                    className="group block w-full py-[clamp(1rem,2.4vh,1.9rem)] text-left"
+                    onPointerEnter={(e) => {
+                      if (!stacked && e.pointerType === "mouse") setActive(i);
+                    }}
+                    onFocus={() => {
+                      if (!stacked) setActive(i);
+                    }}
+                    onClick={() => (stacked ? setOpenIdx((o) => (o === i ? null : i)) : setActive(i))}
+                    aria-current={stacked ? undefined : on}
+                    aria-expanded={stacked ? on : undefined}
+                    aria-controls={stacked ? `skill-panel-${a.id}` : undefined}
+                    className="group flex w-full items-center justify-between gap-4 py-[clamp(1rem,2.4vh,1.9rem)] text-left"
                   >
+                    <span className="min-w-0">
                     <span
                       className={cx(
                         "block font-medium leading-[0.9] tracking-[-0.05em] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
@@ -151,7 +166,38 @@ export function Services() {
                     >
                       {a.does}
                     </span>
+                    </span>
+                    {stacked ? (
+                      <span
+                        aria-hidden="true"
+                        className={cx(
+                          "relative h-3.5 w-3.5 shrink-0 text-ink/50 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                          on && "rotate-45",
+                        )}
+                      >
+                        <span className="absolute left-0 top-1/2 h-px w-full bg-current" />
+                        <span className="absolute left-1/2 top-0 h-full w-px bg-current" />
+                      </span>
+                    ) : null}
                   </button>
+
+                  <AnimatePresence initial={false}>
+                    {stacked && on ? (
+                      <motion.div
+                        key="panel"
+                        id={`skill-panel-${a.id}`}
+                        initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                        exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-1 pb-7 pt-3">
+                          <SkillPrint area={a} />
+                        </div>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
                 </li>
               );
             })}
@@ -160,8 +206,8 @@ export function Services() {
             </li>
           </ul>
 
-          {/* the piece */}
-          <div className="lg:col-span-5">
+          {/* the piece (desktop split only; below lg it opens inline) */}
+          <div className="hidden lg:col-span-5 lg:block">
             {/* A taped print of one of his projects, in the same paper-and-
                 tape language as the hero pins and the process scenes. Shown
                 whole at 16:10 so nothing on the capture is sliced off. */}
@@ -210,5 +256,33 @@ export function Services() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** The taped print for one skill, used inline by the accordion. */
+function SkillPrint({ area }: { area: (typeof AREAS)[number] }) {
+  return (
+    <figure className="relative border border-[var(--line-paper)] bg-frame p-2 shadow-[0_22px_44px_-26px_var(--shade)]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-soft">
+        {area.image ? (
+          <Image
+            src={area.image}
+            alt={area.caption ? `${area.caption.split(" · ")[0]} preview` : ""}
+            fill
+            quality={80}
+            sizes="(max-width: 1023px) 92vw, 34vw"
+            className="object-cover object-top"
+          />
+        ) : null}
+      </div>
+      <Image
+        src="/collage/paper/black-tape.png"
+        alt=""
+        width={80}
+        height={43}
+        className="absolute -top-3 left-1/2 w-[3.4rem] -translate-x-1/2 -rotate-3"
+      />
+      {area.caption ? <figcaption className="note mt-2 px-1">{area.caption}</figcaption> : null}
+    </figure>
   );
 }
