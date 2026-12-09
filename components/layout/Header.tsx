@@ -39,17 +39,17 @@ export function Header() {
         animate={{ paddingBlock: compact ? 12 : 22 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       >
-        <div className="shell-wide flex items-center justify-between gap-6">
+        <div className="shell-wide flex items-center justify-between gap-3 sm:gap-6">
           {/* Wordmark */}
           <a
             href="#top"
             aria-label={`${siteConfig.shortName}, back to top`}
             className={cx(
-              "group relative z-10 flex items-baseline gap-[0.35em] text-[0.82rem] font-medium tracking-[0.16em] transition-colors duration-300",
+              "group relative z-10 -my-2.5 flex min-w-0 items-baseline gap-[0.35em] py-2.5 text-[0.82rem] font-medium tracking-[0.16em] transition-colors duration-300",
               menuOpen ? "text-[#f4f1ea]" : "text-ink",
             )}
           >
-            <span className="whitespace-nowrap text-[1rem] tracking-[0.12em]">{siteConfig.brand}</span>
+            <span className="whitespace-nowrap text-[0.92rem] tracking-[0.1em] min-[360px]:text-[1rem] min-[360px]:tracking-[0.12em]">{siteConfig.brand}</span>
             <span
               aria-hidden="true"
               className="ml-2.5 hidden text-[0.58rem] normal-case tracking-[0.16em] opacity-45 md:inline"
@@ -80,7 +80,7 @@ export function Header() {
           </nav>
 
           {/* Right side */}
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-4">
             <ThemeToggle className="relative z-10" />
             <div className="hidden lg:block">
               <button
@@ -99,7 +99,7 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               className={cx(
-                "t-label relative z-10 flex items-center gap-2.5 py-2 transition-colors duration-300 lg:hidden",
+                "t-label relative z-10 -my-1.5 flex min-h-11 items-center gap-2.5 py-2 pl-1 transition-colors duration-300 lg:hidden",
                 menuOpen ? "text-[#f4f1ea]" : "text-ink",
               )}
             >

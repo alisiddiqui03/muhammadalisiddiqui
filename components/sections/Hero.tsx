@@ -81,7 +81,7 @@ export function Hero() {
       id="top"
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className="relative flex min-h-[100svh] w-full flex-col overflow-hidden pb-6 pt-[max(4rem,7svh)]"
+      className="relative flex min-h-[100svh] w-full flex-col overflow-hidden pb-6 pt-[max(5.25rem,8svh)] sm:pt-[max(4rem,7svh)]"
       aria-labelledby="hero-heading"
     >
       {/* The surface the copy inverts against. Same colour as the page, so it
@@ -287,7 +287,7 @@ export function Hero() {
       <motion.div className="shell-wide relative z-40 mt-4" style={{ opacity: fade }} suppressHydrationWarning>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
           <p className="note">some things I&rsquo;ve made ↘</p>
-          <a href="#work" className="group t-label flex items-center gap-2.5 text-muted-ink transition-colors hover:text-ink">
+          <a href="#work" className="tap group t-label flex items-center gap-2.5 text-muted-ink transition-colors hover:text-ink">
             scroll
             <ArrowDown className="h-3.5 w-3.5 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-1" />
           </a>

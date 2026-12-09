@@ -158,11 +158,11 @@ export function PortfolioArchive() {
                       {p.name}
                     </span>
 
-                    <span className="t-label col-span-8 col-start-3 text-paper/55 md:col-span-4 md:col-start-auto">
+                    <span className="t-label col-span-10 col-start-3 text-paper/55 md:col-span-3 md:col-start-auto">
                       {p.category}
                     </span>
 
-                    <span className="t-meta tnum col-span-2 text-right text-paper/45">
+                    <span className="t-meta tnum col-span-10 col-start-3 text-left text-paper/45 md:col-span-3 md:col-start-auto md:whitespace-nowrap md:text-right">
                       {/* No years were recorded, so the column carries the
                           kind of link instead — real data, never a guess. */}
                       {p.year ?? p.linkKind ?? ""}
@@ -220,7 +220,7 @@ export function PortfolioArchive() {
               aria-expanded={expanded}
               aria-controls="archive-rows"
               data-cursor="cta"
-              className="group flex items-center gap-3 border-b border-white/25 pb-2 transition-colors hover:border-paper/70"
+              className="tap group flex items-center gap-3 border-b border-white/25 pb-2 transition-colors hover:border-paper/70"
             >
               <span className="t-label text-paper">
                 {expanded ? "Show less" : "View more"}

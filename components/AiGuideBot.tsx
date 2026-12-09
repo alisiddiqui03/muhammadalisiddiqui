@@ -33,12 +33,14 @@ const RATIO = BASE_H / BASE_W;
 
 /** Robot heights in px. */
 const HERO_H_DESKTOP = 210;
-const HERO_H_MOBILE = 168;
+const HERO_H_MOBILE = 150;
 const DOCK_H_DESKTOP = 92;
-const DOCK_H_MOBILE = 76;
+const DOCK_H_MOBILE = 70;
 const MOBILE_BP = 768;
 const BUBBLE_MAX = 270;
 const SLEEP_MS = 1000;
+/** Phones: how long a finished line stays open before folding away. */
+const MOBILE_HOLD_MS = 4200;
 
 const SECTION_IDS: Array<[string, GuideSection]> = [
   ["top", "hero"],
@@ -166,6 +168,48 @@ function GuideBot() {
   const typing = awake && typedCount < line.text.length;
   const hidden = modalOpen !== null;
 
+  /* Phones: the bubble folds away while the reader scrolls and a few
+     seconds after each line finishes, so it never sits on paragraphs or
+     form fields. A new line opens it again; tapping the robot reopens it. */
+  const [collapsedFor, setCollapsedFor] = useState<string | null>(null);
+  const [scrolling, setScrolling] = useState(false);
+  const collapsed = isMobile && awake && (scrolling || collapsedFor === line.id);
+  const lineIdRef = useRef(line.id);
+  useEffect(() => {
+    lineIdRef.current = line.id;
+  }, [line.id]);
+
+  useEffect(() => {
+    if (!isMobile) return;
+    let settle = 0;
+    let active = false;
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - lastY) < 24) return;
+      lastY = window.scrollY;
+      if (!active) {
+        active = true;
+        setScrolling(true);
+      }
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        active = false;
+        setScrolling(false);
+      }, 650);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(settle);
+    };
+  }, [isMobile]);
+
+  useEffect(() => {
+    if (!isMobile || !awake || typing || collapsed) return;
+    const t = window.setTimeout(() => setCollapsedFor(lineIdRef.current), MOBILE_HOLD_MS);
+    return () => window.clearTimeout(t);
+  }, [isMobile, awake, typing, collapsed, line.id]);
+
   /* -------------------------------------------------------- boot sequence */
 
   useEffect(() => {
@@ -281,7 +325,7 @@ function GuideBot() {
         ty = a.bottom + (gap - th) / 2;
       } else {
         th = mobile ? DOCK_H_MOBILE : DOCK_H_DESKTOP;
-        tx = vw - (mobile ? 16 : 20) - th / RATIO;
+        tx = vw - (mobile ? 12 : 20) - th / RATIO;
         const ys = dockRails(vh, th, bubbleHeight(rootRef.current), mobile);
         ty = ys[mobile ? 0 : rail.current] ?? ys[0];
       }
@@ -432,6 +476,11 @@ function GuideBot() {
   };
 
   const onRobotTap = () => {
+    if (collapsed) {
+      setScrolling(false);
+      setCollapsedFor(null);
+      return;
+    }
     if (supported && muted) setMuted(false);
   };
 
@@ -486,6 +535,7 @@ function GuideBot() {
 
   const bubble = (
     <SpeechBubble
+      key="bubble"
       line={line}
       awake={awake}
       typedCount={typedCount}
@@ -516,9 +566,38 @@ function GuideBot() {
           <button
             type="button"
             onClick={onRobotTap}
-            aria-label={supported && muted ? `${GUIDE_NAME}, Ali's AI companion: tap to hear it talk` : `${GUIDE_NAME}, Ali's AI companion`}
-            className="block w-full cursor-pointer"
+            aria-label={
+              collapsed
+                ? `Show ${GUIDE_NAME}'s message`
+                : supported && muted
+                  ? `${GUIDE_NAME}, Ali's AI companion: tap to hear it talk`
+                  : `${GUIDE_NAME}, Ali's AI companion`
+            }
+            aria-expanded={isMobile ? !collapsed : undefined}
+            className="relative block w-full cursor-pointer"
           >
+            <AnimatePresence>
+              {collapsed ? (
+                <motion.span
+                  key="peek"
+                  aria-hidden="true"
+                  className="absolute -left-1 top-[6%] z-10 flex h-6 items-center gap-[3px] rounded-full rounded-br-sm bg-ink px-2 shadow-[0_6px_14px_-6px_var(--shade)]"
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.5 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {[0, 1, 2].map((i) => (
+                    <motion.span
+                      key={i}
+                      className="block h-[4px] w-[4px] rounded-full bg-paper"
+                      animate={reduce ? undefined : { opacity: [0.35, 1, 0.35] }}
+                      transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.18 }}
+                    />
+                  ))}
+                </motion.span>
+              ) : null}
+            </AnimatePresence>
             <Robot
               pose={line.pose}
               awake={awake}
@@ -529,13 +608,13 @@ function GuideBot() {
               rootRef={rootRef}
             />
           </button>
-          {!bubbleFixedBottom ? bubble : null}
+          <AnimatePresence>{!bubbleFixedBottom && !collapsed ? bubble : null}</AnimatePresence>
         </div>
       </motion.div>
 
       {bubbleFixedBottom ? (
-        <div className="pointer-events-none fixed inset-x-4 bottom-4 z-[110] flex justify-center">
-          {!hidden ? bubble : null}
+        <div className="pointer-events-none fixed inset-x-3 bottom-3 z-[110] flex justify-center">
+          <AnimatePresence>{!hidden && !collapsed ? bubble : null}</AnimatePresence>
         </div>
       ) : null}
     </>
@@ -577,7 +656,7 @@ function bubbleHeight(root: HTMLElement | null): number {
  * stays below the fixed header.
  */
 function dockRails(vh: number, th: number, bh: number, mobile: boolean): number[] {
-  const bottom = (mobile ? vh - 16 : vh - 24) - th;
+  const bottom = (mobile ? vh - 12 : vh - 24) - th;
   if (mobile) return [bottom];
   const upper = 88 + bh - th;
   if (upper >= bottom) return [bottom];
@@ -662,9 +741,14 @@ function SpeechBubble({
         "z-10 border bg-[var(--bubble-bg)] px-4 pb-3 pt-3 text-ink backdrop-blur-md shadow-[0_18px_40px_var(--shade)]",
         onDark ? "border-ink/20" : "border-ink/15",
       )}
-      style={{ borderRadius: "18px 6px 18px 6px", width: fixedBottom ? undefined : width }}
+      style={{
+        borderRadius: "18px 6px 18px 6px",
+        width: fixedBottom ? undefined : width,
+        maxWidth: fixedBottom ? undefined : "calc(100vw - 96px)",
+      }}
       initial={{ opacity: 0, x: fixedBottom ? 0 : 14, y: fixedBottom ? 10 : 0 }}
       animate={{ opacity: 1, x: 0, y: 0 }}
+      exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.22 } }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="mb-1.5 flex items-center gap-2">
@@ -714,7 +798,7 @@ function SpeechBubble({
                 key={c.label}
                 type="button"
                 onClick={() => onChip(c.target)}
-                className="t-label rounded-full border border-ink/15 bg-[var(--chip-bg)] px-2.5 py-1.5 text-[0.58rem] text-ink transition-colors duration-300 hover:border-accent hover:text-[var(--chip-hover)]"
+                className="t-label relative rounded-full border border-ink/15 bg-[var(--chip-bg)] px-2.5 py-1.5 text-[0.58rem] text-ink before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] transition-colors duration-300 hover:border-accent hover:text-[var(--chip-hover)]"
               >
                 {c.label}
               </button>
@@ -762,7 +846,7 @@ function ControlPill({
   onMinimize: () => void;
 }) {
   const btn =
-    "relative flex h-7 w-7 items-center justify-center rounded-full text-paper/80 transition-colors duration-200 hover:bg-paper/15 hover:text-paper";
+    "relative flex h-7 w-7 items-center justify-center rounded-full text-paper/80 before:absolute before:-inset-2 before:content-[''] transition-colors duration-200 hover:bg-paper/15 hover:text-paper";
   return (
     <div className="flex flex-row-reverse items-center gap-1.5">
       <div className="flex items-center gap-0.5 rounded-full bg-ink px-1 py-1 shadow-[0_10px_24px_-10px_var(--shade)]">

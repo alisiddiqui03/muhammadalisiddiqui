@@ -97,12 +97,16 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={dark ? "Light mode" : "Dark mode"}
       onClick={toggle}
       className={cx(
-        "group/theme relative isolate h-8 w-[3.75rem] shrink-0 overflow-hidden rounded-full p-[3px]",
-        "shadow-[inset_0_1px_3px_rgba(0,0,0,0.25),0_6px_18px_-8px_var(--shade)]",
-        "outline-offset-4 transition-transform duration-300 active:scale-95",
+        "group/theme -my-1.5 flex h-11 shrink-0 items-center rounded-full outline-offset-2 transition-transform duration-300 active:scale-95",
         className,
       )}
     >
+      <span
+        className={cx(
+          "relative isolate block h-8 w-[3.75rem] overflow-hidden rounded-full p-[3px]",
+          "shadow-[inset_0_1px_3px_rgba(0,0,0,0.25),0_6px_18px_-8px_var(--shade)]",
+        )}
+      >
       {/* Day sky */}
       <span
         aria-hidden="true"
@@ -193,6 +197,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           )}
         </AnimatePresence>
       </motion.span>
+      </span>
     </button>
   );
 }

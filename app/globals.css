@@ -160,6 +160,7 @@ html[data-theme="dark"] {
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 /* Lenis takes over; native smooth would fight it. */
@@ -184,6 +185,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  /* Long emails, URLs and project names wrap instead of widening the page. */
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 /* Nothing may create a horizontal scrollbar. */
@@ -199,9 +203,15 @@ body {
 
 img,
 svg,
-video {
+video,
+canvas {
   display: block;
   max-width: 100%;
+}
+img,
+video,
+canvas {
+  height: auto;
 }
 
 a {
@@ -390,9 +400,22 @@ button {
 .reveal-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  /* Display type runs at 0.84 to 0.95 line height, so the mask must reach
+     past the line box or it slices descenders (g, y, p, q). */
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
 }
+/* Invisible touch padding: grows a small link's hit box to about 44px tall
+   without moving it or its underline. */
+.tap {
+  position: relative;
+}
+.tap::before {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+
 .reveal-line > span {
   display: block;
   will-change: transform;

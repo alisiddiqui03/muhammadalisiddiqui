@@ -23,7 +23,7 @@ export function AnimatedLink({
       onClick={onClick}
       {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
       className={cx(
-        "group relative inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:translate-x-[2px]",
+        "tap group inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:translate-x-[2px]",
         className,
       )}
     >

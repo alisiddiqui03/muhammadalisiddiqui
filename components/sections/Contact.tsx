@@ -119,16 +119,16 @@ export function Contact() {
 
             {/* His email and phone sit beside the button as plain
                 alternatives to the form. */}
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-3">
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="t-body text-paper underline decoration-lime decoration-2 underline-offset-4 transition-colors hover:text-lime"
+                className="tap t-body self-start text-paper underline decoration-lime decoration-2 underline-offset-4 transition-colors hover:text-lime"
               >
                 {siteConfig.email}
               </a>
               <a
                 href={siteConfig.phone.href}
-                className="t-body text-paper underline decoration-lime decoration-2 underline-offset-4 transition-colors hover:text-lime"
+                className="tap t-body self-start text-paper underline decoration-lime decoration-2 underline-offset-4 transition-colors hover:text-lime"
               >
                 {siteConfig.phone.display}
               </a>
@@ -160,7 +160,7 @@ export function Contact() {
             <button
               type="button"
               onClick={openReview}
-              className="t-label text-paper/70 underline decoration-accent-soft decoration-2 underline-offset-4 transition-colors hover:text-paper"
+              className="tap t-label text-paper/70 underline decoration-accent-soft decoration-2 underline-offset-4 transition-colors hover:text-paper"
             >
               Or get a website review
             </button>
