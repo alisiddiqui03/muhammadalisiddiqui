@@ -1,16 +1,17 @@
-import { siteConfig } from "@/lib/site";
+import { me, siteConfig, socialLinks } from "@/lib/site";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
+import { SocialIcon } from "@/components/ui/SocialIcon";
 import { DotTrail, Halftone, InkArrow, Plus } from "@/components/collage/Marks";
 
 /**
  * Footer.
  *
- * One name, one line, three links. The four-column corporate footer this
+ * One name, one line, a few links. The four-column corporate footer this
  * replaced was carrying navigation the page already gives you twice.
  */
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-[#0a0a0a] pb-9 pt-[clamp(3rem,8vh,5.5rem)] text-paper">
+    <footer className="theme-island relative overflow-hidden border-t border-[var(--line-paper)] bg-[#0e0e10] pb-9 pt-[clamp(3rem,8vh,5.5rem)] text-paper">
       <Halftone
         gap={12}
         dot={1.7}
@@ -26,15 +27,36 @@ export function Footer() {
           className="font-medium leading-[0.82] tracking-[-0.055em]"
           style={{ fontSize: "clamp(3.2rem,13vw,11rem)" }}
         >
-          {siteConfig.name}
+          {siteConfig.shortName}
         </p>
-        <p className="note note-ink mt-4">WordPress / Shopify / Webflow</p>
+        <p className="note note-ink mt-4">{me.platforms.join(" / ")}</p>
 
         <div className="mt-[clamp(2.5rem,6vh,4rem)] flex flex-wrap items-end justify-between gap-x-10 gap-y-6 border-t border-[var(--line-ink)] pt-7">
           <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            {socialLinks.map((l) => (
+              <li key={l.label}>
+                <AnimatedLink href={l.href} external className="text-[1.02rem] text-paper/85">
+                  <span className="inline-flex items-center gap-2">
+                    <SocialIcon name={l.key} />
+                    {l.label}
+                  </span>
+                </AnimatedLink>
+              </li>
+            ))}
             <li>
-              <AnimatedLink href={siteConfig.social.linkedin} external className="text-[1.02rem] text-paper/85">
-                LinkedIn
+              <AnimatedLink href={`mailto:${siteConfig.email}`} className="text-[1.02rem] text-paper/85">
+                <span className="inline-flex items-center gap-2">
+                  <SocialIcon name="email" />
+                  {siteConfig.email}
+                </span>
+              </AnimatedLink>
+            </li>
+            <li>
+              <AnimatedLink href={siteConfig.phone.href} className="text-[1.02rem] text-paper/85">
+                <span className="inline-flex items-center gap-2">
+                  <SocialIcon name="phone" />
+                  {siteConfig.phone.display}
+                </span>
               </AnimatedLink>
             </li>
             <li>
@@ -45,11 +67,11 @@ export function Footer() {
           </ul>
 
           <p className="t-meta text-muted">
-            © 2026 {siteConfig.name}
+            © {new Date().getFullYear()} {siteConfig.shortName}
             <span aria-hidden="true" className="mx-2.5 opacity-40">
               ·
             </span>
-            Made by me.
+            All rights reserved.
           </p>
         </div>
       </div>

@@ -10,7 +10,7 @@ export function Marquee({
   items,
   duration = 68,
   className,
-  separator = "—",
+  separator = "✦",
 }: {
   items: string[];
   duration?: number;

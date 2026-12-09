@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { motion, useTransform } from "motion/react";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, socialLinks } from "@/lib/site";
+import { SocialIcon } from "@/components/ui/SocialIcon";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { Reveal } from "@/components/motion/Reveal";
 import { ArrowUpRight } from "@/components/ui/Arrow";
@@ -16,11 +17,11 @@ import { GridPatch, Halftone, Plus, Scribble } from "@/components/collage/Marks"
  * Contact.
  *
  * The last vivid moment: near-black ground, cobalt and lime collage, and a
- * different crop of her at the bottom-right so she bookends the page without
+ * different crop of the portrait at the bottom-right so she bookends the page without
  * repeating the hero composition.
  */
 export function Contact() {
-  const { openEnquiry } = useModals();
+  const { openEnquiry, openReview } = useModals();
 
   const { px, py, onPointerMove, onPointerLeave } = usePointer();
   const drift = useTransform(px, (v) => v * 8);
@@ -28,7 +29,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative flex min-h-[92svh] scroll-mt-24 flex-col justify-center overflow-hidden bg-[#0a0a0a] py-[clamp(4.5rem,11vh,8rem)] text-paper"
+      className="theme-island relative flex min-h-[92svh] scroll-mt-24 flex-col justify-center overflow-hidden bg-[#16161a] py-[clamp(4.5rem,11vh,8rem)] text-paper"
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       aria-labelledby="contact-heading"
@@ -116,15 +117,54 @@ export function Contact() {
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/cta:rotate-45" />
             </button>
 
-            {/* The address that sat beside this button is gone — nothing is
-                published to write to. The form is the way in, and it says how
-                long a reply takes rather than showing an inbox. */}
-            <p className="t-body text-paper/70">{siteConfig.responseNote}</p>
+            {/* His email and phone sit beside the button as plain
+                alternatives to the form. */}
+            <div className="flex flex-col gap-1.5">
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="t-body text-paper underline decoration-lime decoration-2 underline-offset-4 transition-colors hover:text-lime"
+              >
+                {siteConfig.email}
+              </a>
+              <a
+                href={siteConfig.phone.href}
+                className="t-body text-paper underline decoration-lime decoration-2 underline-offset-4 transition-colors hover:text-lime"
+              >
+                {siteConfig.phone.display}
+              </a>
+              <p className="t-body text-paper/70">{siteConfig.responseNote}</p>
+              <ul className="mt-2 flex flex-wrap items-center gap-2.5" aria-label="Find me online">
+                {socialLinks.map((l) => (
+                  <li key={l.key}>
+                    <a
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={l.label}
+                      title={l.label}
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-paper/25 text-paper/80 transition-all duration-300 hover:-translate-y-0.5 hover:border-lime hover:bg-lime hover:text-ink"
+                    >
+                      <SocialIcon name={l.key} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </Reveal>
 
         <Reveal delay={3}>
-          <p className="note note-ink mt-10">weird ideas welcome</p>
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <p className="note note-ink">weird ideas welcome</p>
+            {/* The website-review form existed but nothing opened it. */}
+            <button
+              type="button"
+              onClick={openReview}
+              className="t-label text-paper/70 underline decoration-accent-soft decoration-2 underline-offset-4 transition-colors hover:text-paper"
+            >
+              Or get a website review
+            </button>
+          </div>
         </Reveal>
       </div>
     </section>

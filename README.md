@@ -1,8 +1,12 @@
-# Bia Z. — Personal Portfolio
+# M Ali Siddiqui | Portfolio
 
-A single-page, portfolio-first site for **Bia Z.**, a CMS developer working in
-WordPress, Shopify and Webflow. Built to turn visitors into project enquiries.
+A single page portfolio for **M Ali Siddiqui**, Full Stack Developer &
+UI/UX Designer — mobile apps, web experiences and e-commerce stores.
 Next.js App Router, TypeScript, Tailwind v4, Motion.
+
+All content was transcribed from an audit of his previous portfolio
+(`portfolio-migration-data/` at the workspace root). Nothing on this site is
+invented; where the audit had no data, the field is hidden rather than guessed.
 
 ---
 
@@ -24,21 +28,20 @@ Node 20+ recommended.
 
 | What | Where |
 |---|---|
-| Contact details, wordmark, nav, budget bands | `lib/site.ts` |
-| Portfolio projects | `data/projects.ts` |
-| Services | `data/services.ts` |
+| Name, role, email, socials, nav, facts, specialties, tools, portrait slot | `lib/site.ts` |
+| Projects (single source of truth) | `data/projects.ts` |
+| Which projects each surface shows (orbit, hero pins, process) | `data/portfolio.ts` |
+| Experience | `data/experience.ts` → `components/sections/Experience.tsx` |
+| Skills section words | `components/sections/Services.tsx` (`AREAS`) |
 | FAQ | `data/faq.ts` |
 | Process phases | `data/process.ts` |
-| Industries | `data/industries.ts` |
-| Technology groups | `data/technology.ts` |
-| Testimonials (intentionally empty) | `data/testimonials.ts` |
+| Testimonials (intentionally empty, unused) | `data/testimonials.ts` |
 | Design tokens & type scale | `app/globals.css` |
 | Motion language | `lib/motion.ts` |
 | Page composition | `app/page.tsx` |
-| Screenshots | `public/portfolio/` |
-
-Each homepage section is its own component under `components/sections/`,
-with the portfolio blocks in `components/portfolio/`.
+| Project screenshots | `public/portfolio/` |
+| Portrait slot | `public/profile/` (see its README) |
+| Share image | `public/og.png` (1200×630) |
 
 ---
 
@@ -49,71 +52,65 @@ Append one object to `projects` in `data/projects.ts`:
 ```ts
 {
   slug: "acme",
-  name: "Acme Co",
-  url: "https://acme.com/",
-  year: "2026",
-  industry: "Retail / DTC",
-  services: ["UX/UI", "Development"],
-  summary: "One line for the archive index.",
-  description: "A short editorial paragraph for the featured block.",
-  desktopImage: "/portfolio/acme-desktop.webp",
-  desktopImageAlt: "Acme homepage — …",
-  mobileImage: "/portfolio/acme-mobile.webp",
-  tabletImage: "/portfolio/acme-tablet.webp",
-  theme: "light",
+  name: "Acme App",
+  category: "Mobile App",
+  summary: "One line, shown in the viewer.",
+  description: "A short paragraph.",
+  features: ["…"],
+  tech: ["Flutter", "Firebase"],
+  links: { live: "https://acme.com/", playStore: "…", appStore: "…", github: "…" },
+  desktopImage: "/portfolio/acme-desktop.webp",  // 16:10
+  fullImage: "/portfolio/acme-full.webp",        // tall, scrolls in the viewer
+  mobileImage: "/portfolio/acme-mobile.webp",    // optional, real phone capture
+  cursorTheme: "light",                          // "dark" if the capture is dark
   featured: false,
 }
 ```
 
-- `featured: false` → appears in the **archive index** only.
-- `featured: true` → also renders a full cinematic block. The three featured
-  layouts are hand-composed (`FeaturedOne/Two/Three`); a fourth featured project
-  needs a layout choice in `app/page.tsx`.
+- No screenshots? Leave the image fields out. The project stays in the archive,
+  stays out of the image-led surfaces, and the viewer shows "Preview unavailable".
+- No links? Use `links: {}` and the link buttons are hidden.
+- The viewer's main button uses the best link available (live → Play Store →
+  App Store → GitHub); any other links appear beside it as secondary buttons.
 
-Every portfolio surface — hero collage, featured blocks, archive, responsive
-showcase, industry previews — reads from this one array.
+### Screenshots
 
-### Replacing screenshots
+The current files were built from his original captures. Each `-desktop.webp`
+is a 16:10 crop that is never upscaled, and each `-full.webp` stacks both
+original screenshots uncropped. MD Scents and the travel app are phone
+captures, as is VendrVille, so their card is a board of screens side by side
+and their `-mobile.webp` stacks the screens for the viewer's Mobile mode. The
+supplied originals are kept in `portfolio-migration-data/assets/<slug>/`.
 
-Drop new files in `public/portfolio/` and point the project object at them.
-Recommended: WebP, desktop `2000×1250`, tablet `1000×1333`, mobile `780×1688`.
+### Responsive showcase
 
-To recapture from a live URL with Playwright:
-
-```bash
-npx playwright install chromium
-# capture at 1440×900 (deviceScaleFactor 2), then convert:
-npx sharp-cli -i shot.png -o public/portfolio/acme-desktop.webp resize 2000 -- webp --quality 82
-```
-
-Always write a meaningful `desktopImageAlt`.
+The "Looks good here. And here. And here." section shows **one** project at
+three real widths. It stays hidden until `responsiveShowcase` in
+`data/projects.ts` is filled with desktop (1440×900), tablet (834×1112) and
+phone (390×844) captures of the same build.
 
 ---
 
 ## Contact form / email
 
 The enquiry and website-review forms validate on the client **and** on the
-server (`app/api/enquiry/route.ts`).
+server (`app/api/enquiry/route.ts`). Without credentials the API returns `503`
+and the UI says so plainly, pointing visitors to his email instead. **It never
+claims a message was sent when it wasn't.**
 
-Without credentials the API returns `503` and the UI says so plainly. **It never
-claims a message was sent when it wasn't**, and there is no address to fall back
-to — no contact address is published anywhere in the client bundle. To enable
-real delivery, copy `.env.example` to `.env.local`:
+To enable delivery, copy `.env.example` to `.env.local` and fill it in:
 
 ```bash
 RESEND_API_KEY=re_xxx
 ENQUIRY_FROM_EMAIL=website@yourverifieddomain.com   # verified sender
-ENQUIRY_TO_EMAIL=you@yourdomain.com                 # required; server-side only
+ENQUIRY_TO_EMAIL=ali.siddiqui0324@gmail.com         # server-side only
 ```
-
-Resend is called over `fetch` — no SDK dependency. Swapping providers means
-editing one `fetch` call.
 
 ---
 
 ## Analytics
 
-Nothing loads unless the variable is set. No placeholder IDs exist anywhere.
+Nothing loads unless the variable is set:
 
 ```bash
 NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
@@ -123,35 +120,14 @@ NEXT_PUBLIC_LINKEDIN_PARTNER_ID=0000000
 
 ---
 
-## Theme colours
+## Theme notes
 
-All tokens are in the `@theme` block at the top of `app/globals.css`:
-
-```css
---color-ink: #0a0a0b;        /* near-black surfaces   */
---color-paper: #f3f0e9;      /* warm ivory surfaces   */
---color-accent: #3e52ff;     /* cobalt, on light      */
---color-accent-soft: #93a2ff;/* cobalt, on dark (AA)  */
---color-accent-deep: #2032cf;/* the craft-demo moment */
-```
-
-Two notes if you edit this file:
+All tokens are in the `@theme` block at the top of `app/globals.css`.
 
 1. Element resets live inside `@layer base` and component classes inside
-   `@layer components`. **Unlayered CSS outranks every Tailwind utility** — moving
-   a rule out of its layer silently breaks `bg-*` / `text-*` across the site.
+   `@layer components`. **Unlayered CSS outranks every Tailwind utility.**
 2. `--color-accent` only reaches 3:1 on ink. Use `--color-accent-soft` for small
    accent text on dark surfaces.
-
----
-
-## Testimonials
-
-`data/testimonials.ts` is deliberately empty. While it is, the credibility
-section renders "A good partnership should feel simple." instead. Add real,
-attributable, client-approved quotes and the section switches automatically.
-
-No award, rating, metric, client logo or review count on this site is invented.
 
 ---
 
@@ -160,39 +136,24 @@ No award, rating, metric, client logo or review count on this site is invented.
 - One shared easing/duration system in `lib/motion.ts`.
 - `prefers-reduced-motion` disables Lenis, parallax, magnetic buttons, marquees
   and text reveals.
-- The custom cursor is desktop-and-fine-pointer only, and never replaces the
-  pointer inside form fields.
 - Modals trap focus, close on Escape, lock body scroll and restore focus.
-- Accordions expose `aria-expanded` / `aria-controls`.
-
-**Gotcha worth knowing:** an element whose `initial` state is a fully-collapsed
-`clip-path` reports zero intersection, so `whileInView` on it never fires. The
-clip must sit on a child of the observed element — see `components/motion/useReveal.ts`.
 
 ---
 
-## Deploying to Vercel
+## Still needed before going live
 
-```bash
-npx vercel        # preview
-npx vercel --prod
-```
-
-Or push to GitHub and import the repo. Set any env vars from `.env.example`
-under **Project → Settings → Environment Variables**. Update `siteConfig.url`
-in `lib/site.ts` so canonical/OpenGraph URLs point at the real domain.
+- **Portrait.** Three cut-out figures plus `portrait.hasPortrait = true` in
+  `lib/site.ts`. Until then each slot shows a monogram card.
+- **LinkedIn.** `siteConfig.social.linkedin` is `null`, so it is hidden.
+- **Tech stack for Quantiva HQ** (not stated yet; the viewer shows none).
+- **`NEXT_PUBLIC_SITE_URL`.** Unset. His old site declared
+  `https://alisiddiqui.dev`, but that is unconfirmed.
+- **Email delivery env vars** (see above).
+- **Responsive showcase captures** (see above).
 
 ---
 
-## Replace before going live
+## House style
 
-- `NEXT_PUBLIC_SITE_URL` — unset. Until it is, `metadataBase`, the OpenGraph
-  `url` and the JSON-LD `url`/`image` are omitted rather than guessed.
-- `ENQUIRY_TO_EMAIL` — unset. The form returns `503` until it is set.
-- `siteConfig.social.linkedin` / `instagram` / `x` — currently `#`.
-- The footer **Privacy** link — currently `#`.
-- Optionally add a real OG image; metadata currently points at a portfolio screenshot.
-
-No contact address, phone number or domain is committed to this repository. If
-you add one, add it through the environment, not through `lib/site.ts` — anything
-in `siteConfig` ships to the browser.
+No dash characters (em dash, en dash or hyphen) in anything a visitor reads:
+copy, titles or metadata. Use commas, colons, "to" or " | " instead.

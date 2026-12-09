@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { siteConfig } from "@/lib/site";
 
 export type SubmitState =
   | { status: "idle" }
   | { status: "sending" }
   | { status: "sent" }
-  /** Delivery is not configured. We say so plainly; there is no address to
-      fall back to, so we never pretend the answers went anywhere. */
+  /** Delivery is not configured. We say so plainly and point at the public
+      address, so we never pretend the answers went anywhere. */
   | { status: "manual"; message: string }
   | { status: "error"; message: string };
 
@@ -35,7 +36,7 @@ export function useEnquirySubmit() {
           setState({
             status: "manual",
             message:
-              "This deployment doesn't have email delivery connected yet, so nothing was sent. Nothing has been lost either — try again once it's configured.",
+              `This deployment doesn't have email delivery connected yet, so nothing was sent. Please email ${siteConfig.email} or call ${siteConfig.phone.display} instead.`,
           });
           return;
         }

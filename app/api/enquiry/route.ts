@@ -83,7 +83,7 @@ export async function POST(request: Request) {
         from,
         to: [to],
         reply_to: email,
-        subject: `${kind} — ${name}`,
+        subject: `${kind}: ${name}`,
         html: `<div style="font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;color:#111">
           <h2 style="font-size:16px;margin:0 0 14px">${escapeHtml(kind)}</h2>
           <table style="border-collapse:collapse">${rows(data)}</table>

@@ -95,7 +95,7 @@ export function Modal({
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         >
           <div
-            className="absolute inset-0 bg-ink/70 backdrop-blur-[3px]"
+            className="absolute inset-0 bg-[#0e0e10]/80 backdrop-blur-[3px]"
             onClick={onClose}
             aria-hidden="true"
           />

@@ -12,9 +12,10 @@ import type { ViewMode } from "@/components/portfolio/stage/PortfolioViewToggle"
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { prettyUrl, cx } from "@/lib/utils";
 import { Halftone, Plus } from "@/components/collage/Marks";
+import { useAiGuideOptional } from "@/context/AiGuideContext";
 
 /**
- * The archive — all twenty-five, as type.
+ * The archive — every project, as type.
  *
  * Rows, not cards. The list is the composition; the screenshot only appears
  * when a row is pointed at, riding the cursor so the eye never has to travel
@@ -31,6 +32,7 @@ export function PortfolioArchive() {
   const [origin, setOrigin] = useState("50% 50%");
   const reduce = useSafeReducedMotion();
   const listRef = useRef<HTMLDivElement>(null);
+  const guide = useAiGuideOptional();
 
   const px = useMotionValue(0);
   const py = useMotionValue(0);
@@ -77,7 +79,7 @@ export function PortfolioArchive() {
     <>
       <section
         id="work"
-        className="section-y relative scroll-mt-24 overflow-hidden bg-midnight text-paper"
+        className="theme-island section-y relative scroll-mt-24 overflow-hidden border-y border-[var(--line-paper)] bg-midnight text-paper"
         aria-labelledby="archive-heading"
       >
         {/* ---- scenery: near-black, so this is the quietest pass on the site.
@@ -99,7 +101,7 @@ export function PortfolioArchive() {
             />
             <Reveal delay={1} className="md:pb-4">
               <p className="note note-ink">
-                25 and counting <span aria-hidden="true">→</span>
+                {portfolioProjects.length} and counting <span aria-hidden="true">→</span>
               </p>
             </Reveal>
           </div>
@@ -108,7 +110,10 @@ export function PortfolioArchive() {
             ref={listRef}
             className="relative mt-[clamp(3rem,7vh,5rem)]"
             onPointerMove={onMove}
-            onPointerLeave={() => setHover(null)}
+            onPointerLeave={() => {
+              setHover(null);
+              guide?.leaveProjects();
+            }}
           >
             <ul id="archive-rows" className="relative z-10">
               {visible.map((p, i) => (
@@ -116,13 +121,21 @@ export function PortfolioArchive() {
                   <button
                     type="button"
                     onPointerEnter={(e) => {
-                      if (e.pointerType === "mouse") setHover(i);
+                      if (e.pointerType !== "mouse") return;
+                      setHover(i);
+                      guide?.hoverProject(p);
                     }}
-                    onFocus={() => setHover(i)}
-                    onBlur={() => setHover(null)}
+                    onFocus={() => {
+                      setHover(i);
+                      guide?.hoverProject(p);
+                    }}
+                    onBlur={() => {
+                      setHover(null);
+                      guide?.leaveProjects();
+                    }}
                     onClick={(e) => openAt(i, e.currentTarget)}
                     data-cursor={p.cursorTheme === "light" ? "view-light" : "view-dark"}
-                    aria-label={`${p.name} — ${p.category}, ${p.year}. Open preview.`}
+                    aria-label={`${p.name}, ${p.category}${p.year ? `, ${p.year}` : ""}. Open preview.`}
                     className="group grid w-full grid-cols-12 items-baseline gap-x-4 gap-y-1 py-[clamp(0.95rem,1.9vh,1.5rem)] text-left md:gap-6"
                   >
                     <span
@@ -150,7 +163,9 @@ export function PortfolioArchive() {
                     </span>
 
                     <span className="t-meta tnum col-span-2 text-right text-paper/45">
-                      {p.year}
+                      {/* No years were recorded, so the column carries the
+                          kind of link instead — real data, never a guess. */}
+                      {p.year ?? p.linkKind ?? ""}
                     </span>
                   </button>
                 </li>
@@ -160,7 +175,7 @@ export function PortfolioArchive() {
             {/* The preview rides the pointer. Behind the rows so the type
                 always wins, and gone the moment you leave the list. */}
             <AnimatePresence>
-              {active && !reduce ? (
+              {active?.hasShot && !reduce ? (
                 <motion.div
                   key="preview"
                   aria-hidden="true"
@@ -171,7 +186,7 @@ export function PortfolioArchive() {
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  <div className="relative bg-paper p-2 shadow-[0_30px_60px_-30px_rgba(11,11,12,0.55)]">
+                  <div className="relative border border-[var(--line-paper)] bg-frame p-2 shadow-[0_30px_60px_-30px_var(--shade)]">
                     <div className="relative aspect-[16/10] overflow-hidden bg-ink-soft">
                       <Image
                         src={active.desktopImage}
@@ -233,17 +248,17 @@ export function PortfolioArchive() {
 
             <p className="t-meta text-paper/55">
               {expanded
-                ? `${portfolioProjects.length} live sites`
+                ? `${portfolioProjects.length} projects`
                 : `Showing ${PREVIEW_ROWS} of ${portfolioProjects.length}`}
             </p>
-            {active ? (
+            {active?.url ? (
               <a
                 href={active.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group t-label flex items-center gap-2 text-paper/70 transition-colors hover:text-paper"
               >
-                {prettyUrl(active.url)}
+                {active.displayUrl ?? prettyUrl(active.url)}
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             ) : null}

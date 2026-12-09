@@ -2,47 +2,24 @@
 
 import Image from "next/image";
 import { motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
-import { portrait } from "@/lib/site";
+import { me, portrait } from "@/lib/site";
 import { cx } from "@/lib/utils";
+import { GridPatch } from "@/components/collage/Marks";
 
 export type PortraitCrop = "tall" | "bust" | "frame";
 
 /**
- * Intrinsic sizes, so `next/image` reserves the right box before load.
+ * The portrait, on its own layer.
  *
- * These are full-length figures, which changes what the layout around them
- * can do. The head sits in the top fifth and everything below is body, so a
- * headline can cross the figure low without touching the face.
+ * Three full-length figures, one per section (Hero `tall`, About `frame`,
+ * Contact `bust`), so he is never the same picture twice on one page. Their
+ * paths and intrinsic sizes live in `portrait.sources` in `lib/site.ts`.
  *
- * The keys are kept as they were — `tall`, `frame`, `bust` — because three
- * sections already ask for them by name; only what they point at has changed.
- *
- * Every frame in this set is 1086×1448 — a flat 3:4. The set it replaced ran
- * from 0.49 to 0.64 wide, so at any given width the new figures come out
- * markedly shorter. Each call site's width was scaled up to hold her previous
- * standing height rather than left alone; see the notes there.
- */
-const SRC: Record<PortraitCrop, { src: string; w: number; h: number }> = {
-  /** Standing, arms crossed. The most upright of the set — the hero. */
-  tall: { src: "/profile/bia-hijab-hero.png", w: 1086, h: 1448 },
-  /** Seated with the laptop, hand to chin. Reads as working — About. */
-  frame: { src: "/profile/bia-hijab-seated-01.png", w: 1086, h: 1448 },
-  /** Mid-stride with laptop and bag — the closing section. */
-  bust: { src: "/profile/bia-hijab-standing.png", w: 1086, h: 1448 },
-};
-
-/**
- * Bia, on her own layer.
- *
- * Three of the five supplied hijab figures, one per section, so she is never
- * the same picture twice on one page. The other two —
- * `bia-hijab-seated-02.png` and `bia-hijab-creative-01.png` — are in
- * `/public/profile/` and unused: adding them would mean inventing a section
- * to hold them.
- *
- * They arrive as clean cut-outs with their own collage already around them —
- * plants, notes, doodles — so no torn-paper edge is added here and each
- * section keeps its own decoration light around her.
+ * Until real figures are supplied (`portrait.hasPortrait === false`), each
+ * slot renders a paper monogram card in exactly the same 3:4 box, so the
+ * composition around it — type crossing low, notes pointing at it — holds
+ * rather than collapsing. Flip the flag and the photographs drop in with no
+ * other change.
  */
 export function PortraitCollage({
   crop = "tall",
@@ -70,8 +47,7 @@ export function PortraitCollage({
   const zero = useMotionValue(0);
   const x = useTransform(px ?? zero, (v) => v * parallax * 22);
   const y = useTransform(py ?? zero, (v) => v * parallax * 14);
-
-  if (!portrait.hasPortrait) return null;
+  const source = portrait.sources[crop];
 
   return (
     <motion.div
@@ -85,17 +61,52 @@ export function PortraitCollage({
         transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay }}
         style={{ rotate }}
       >
-        <Image
-          src={SRC[crop].src}
-          alt={portrait.alt}
-          width={SRC[crop].w}
-          height={SRC[crop].h}
-          quality={92}
-          priority={priority}
-          sizes="(max-width: 1024px) 62vw, 34vw"
-          className="h-auto w-full drop-shadow-[0_22px_38px_rgba(16,16,16,0.18)]"
-        />
+        {portrait.hasPortrait ? (
+          <Image
+            src={source.src}
+            alt={portrait.alt}
+            width={source.w}
+            height={source.h}
+            quality={92}
+            priority={priority}
+            sizes="(max-width: 1024px) 62vw, 34vw"
+            className="h-auto w-full drop-shadow-[0_24px_40px_var(--shade)]"
+          />
+        ) : (
+          <PortraitPlaceholder ratio={`${source.w} / ${source.h}`} />
+        )}
       </motion.div>
     </motion.div>
+  );
+}
+
+/**
+ * Same footprint as a figure: a cut paper card, taped, with a faint grid and
+ * the monogram where a face would sit — in the top third, so the hero's
+ * headline still crosses it low, as it was composed to.
+ */
+function PortraitPlaceholder({ ratio }: { ratio: string }) {
+  return (
+    <div aria-hidden="true" className="relative w-full" style={{ aspectRatio: ratio }}>
+      <div
+        className="absolute inset-x-[14%] inset-y-[4%] overflow-hidden bg-paper-soft shadow-[0_22px_38px_-18px_rgba(16,16,16,0.35)]"
+        style={{ borderRadius: "18px 6px 16px 5px" }}
+      >
+        <GridPatch cell={26} className="absolute inset-0 h-full w-full text-ink/[0.08]" />
+        <span
+          className="serif-i absolute left-1/2 top-[14%] -translate-x-1/2 leading-none text-coral"
+          style={{ fontSize: "clamp(4.5rem, 11vw, 10rem)" }}
+        >
+          {me.initials}
+        </span>
+      </div>
+      <Image
+        src="/collage/paper/black-tape.png"
+        alt=""
+        width={80}
+        height={43}
+        className="absolute left-1/2 top-[1%] w-[22%] -translate-x-1/2 -rotate-3"
+      />
+    </div>
   );
 }

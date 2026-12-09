@@ -5,7 +5,7 @@ import {
   JetBrains_Mono,
   Caveat,
 } from "next/font/google";
-import { siteConfig, me, siteUrl } from "@/lib/site";
+import { siteConfig, me, siteUrl, shareImage, socialLinks } from "@/lib/site";
 import { Analytics } from "@/components/analytics/Analytics";
 import "./globals.css";
 
@@ -39,29 +39,42 @@ const monoLabel = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
-const title = `${siteConfig.name} — ${siteConfig.tagline}`;
+const title = `${siteConfig.name} | ${siteConfig.tagline}`;
 
 export const metadata: Metadata = {
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  /* Resolves the share image's absolute URL. Uses the configured domain when
+     set, else the Vercel deployment's own URL, else localhost for local
+     builds. Canonical and JSON-LD URLs still wait for a real domain. */
+  metadataBase: new URL(
+    siteUrl ??
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : "http://localhost:3000"),
+  ),
   title: {
     default: title,
-    template: `%s — ${siteConfig.name}`,
+    template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
   alternates: { canonical: "/" },
+  /* His previous site's keywords, plus the stacks his projects are built on. */
   keywords: [
-    "CMS developer",
-    "WordPress developer",
-    "Shopify developer",
-    "Webflow developer",
-    "Figma to WordPress",
-    "Figma to Shopify",
-    "Figma to Webflow",
-    "Elementor Pro",
-    "Shopify Liquid",
-    "theme customization",
-    "website redesign",
-    "conversion focused websites",
+    "AI app developer",
+    "AI integration",
+    "Full stack developer",
+    "Hybrid app development",
+    "iOS and Android apps",
+    "Custom web app development",
+    "CRM development",
+    "SaaS development",
+    "Fintech app developer",
+    "Trading app development",
+    "Flutter developer",
+    "Mobile app developer",
+    "MVP development",
+    "Portfolio",
   ],
   authors: [{ name: siteConfig.name }],
   creator: siteConfig.name,
@@ -72,12 +85,14 @@ export const metadata: Metadata = {
     title,
     description: siteConfig.description,
     locale: "en_US",
+    /* Declared at the file's real size (the previous entry claimed
+       888×1184 for a 1000×1000 image). */
     images: [
       {
-        url: "/profile/bia-z.webp",
-        width: 888,
-        height: 1184,
-        alt: `${siteConfig.name} — ${siteConfig.tagline}`,
+        url: shareImage.src,
+        width: shareImage.width,
+        height: shareImage.height,
+        alt: `${siteConfig.name} | ${siteConfig.tagline}`,
       },
     ],
   },
@@ -85,7 +100,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description: siteConfig.description,
-    images: ["/profile/bia-z.webp"],
+    images: [shareImage.src],
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
@@ -96,8 +111,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f0e9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
+    { media: "(prefers-color-scheme: light)", color: "#f2eee3" },
+    { media: "(prefers-color-scheme: dark)", color: "#f2eee3" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -105,10 +120,10 @@ export const viewport: Viewport = {
 };
 
 /**
- * Person, not Organization. This is one freelancer: claiming an organisation
- * in structured data would be a straightforward misrepresentation to search
- * engines. No address, registration or contact data — none is published, and
- * `url`/`image` appear only once a real origin is configured.
+ * Person, not Organization. This is one developer: claiming an organisation
+ * in structured data would misrepresent him to search engines. Only contact
+ * data he publishes himself is included; `url`/`image` appear once a real
+ * origin is configured.
  */
 const personSchema = {
   "@context": "https://schema.org",
@@ -117,22 +132,32 @@ const personSchema = {
   ...(siteUrl
     ? {
         url: siteUrl,
-        image: new URL("/profile/bia-z.webp", siteUrl).toString(),
+        image: new URL(shareImage.src, siteUrl).toString(),
       }
     : {}),
   jobTitle: me.role,
   description: siteConfig.description,
+  email: `mailto:${siteConfig.email}`,
+  telephone: siteConfig.phone.display,
+  address: { "@type": "PostalAddress", addressCountry: "IT" },
+  sameAs: socialLinks.map((l) => l.href),
   knowsAbout: [
-    "WordPress Development",
-    "Shopify Development",
-    "Webflow Development",
-    "Content Management Systems",
-    "Theme Customization",
-    "Figma to CMS",
-    "E-commerce",
-    "Conversion Rate Optimisation",
+    "Artificial Intelligence",
+    "AI Integration",
+    "Hybrid App Development",
+    "Mobile App Development",
+    "Custom Web Applications",
+    "CRM Development",
+    "SaaS",
+    "Fintech",
+    "Flutter",
+    "Next.js",
+    "Node.js",
+    "Firebase",
   ],
 };
+
+const themeScript = `try{if(localStorage.getItem("theme")==="dark"){document.documentElement.dataset.theme="dark";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content","#0e0e10")})}}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -141,7 +166,12 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${interTight.variable} ${instrument.variable} ${monoLabel.variable} ${hand.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Applies a saved dark choice before first paint. Light is the default. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="grain">
         <a className="skip-link t-label" href="#main">
           Skip to content

@@ -9,50 +9,69 @@ import { usePointer } from "@/components/collage/usePointer";
 import { Cursor, GridPatch, Plus } from "@/components/collage/Marks";
 import { cx } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
+import { projects } from "@/data/projects";
 
 /**
  * Things I'm good at.
  *
- * Four words, not six service rows. Hovering one swaps the piece on the right
- * and the accent on the left, so the section is browsed rather than read —
- * which is the point of replacing a capability list with a set of verbs.
+ * One word per skill group, from his declared skills. Hovering one swaps the
+ * piece on the right and the accent on the left, so the section is browsed
+ * rather than read.
  *
- * The panel shows the four design pieces rather than project screenshots.
- * They are finished compositions in their own right — taped mockups carrying
- * their own handwritten labels — so they are shown whole rather than cropped,
- * which is what the old website crops were doing. One image per word; the
- * pairing is a judgement call and is a one-line change each.
+ * The panel shows one of his own projects per word, taped to the wall like
+ * the rest of the collage. The caption names that project and its real
+ * stack, so the pairing illustrates the kind of work without claiming a
+ * project used a technology it didn't.
  */
 const AREAS = [
   {
-    id: "design",
-    word: "Design",
-    does: "web design · UI/UX · creative direction",
+    id: "ai",
+    word: "AI",
+    does: "AI powered features · smart signals · automation",
     accent: "var(--color-accent)",
-    shot: "/bia_z_4_senior_graphic_designer_assets/01_brand_identity.png",
+    shot: "quantiva-hq",
   },
   {
-    id: "code",
-    word: "Code",
-    does: "frontend · web apps · CMS",
+    id: "hybrid",
+    word: "Hybrid apps",
+    does: "Flutter · React Native · iOS & Android · Firebase",
     accent: "var(--color-lime-deep)",
-    shot: "/bia_z_4_senior_graphic_designer_assets/04_creative_direction.png",
+    shot: "md-scents",
   },
   {
-    id: "motion",
-    word: "Motion",
-    does: "micro-interactions · scroll · creative dev",
+    id: "webapps",
+    word: "Web apps",
+    does: "Next.js · TypeScript · Node.js · REST & GraphQL",
     accent: "var(--color-coral)",
-    shot: "/bia_z_4_senior_graphic_designer_assets/02_editorial_design.png",
+    shot: "trenndi",
+  },
+  {
+    id: "crm",
+    word: "CRM & SaaS",
+    does: "dashboards · admin panels · PostgreSQL · MongoDB",
+    accent: "var(--color-accent)",
+    shot: "teztar",
   },
   {
     id: "commerce",
     word: "Commerce",
-    does: "Shopify · e-commerce · conversion",
-    accent: "var(--color-accent)",
-    shot: "/bia_z_4_senior_graphic_designer_assets/03_campaign_visuals.png",
+    does: "ecommerce · payments · checkout · Stripe & PayPal",
+    accent: "var(--color-lime-deep)",
+    shot: "shoeszilla",
   },
-];
+].map((a) => {
+  const project = projects.find((p) => p.slug === a.shot && p.desktopImage);
+  return {
+    ...a,
+    image: project?.desktopImage ?? null,
+    caption: project
+      ? [project.name, project.tech.slice(0, 2).join(", ")].filter(Boolean).join(" · ")
+      : null,
+  };
+});
+
+/** "Other" from his declared skills — a margin note rather than a fifth row. */
+const ALSO = ["REST APIs", "CI/CD", "Agile", "Testing"];
 
 export function Services() {
   const [active, setActive] = useState(0);
@@ -136,33 +155,51 @@ export function Services() {
                 </li>
               );
             })}
+            <li className="pt-5">
+              <p className="note">also: {ALSO.join(" · ")}</p>
+            </li>
           </ul>
 
           {/* the piece */}
           <div className="lg:col-span-5">
-            {/* No dark card and no crop. These arrive as cut-outs already
-                mounted on their own paper, so a box behind them would be a
-                frame around a frame — and `object-cover` sliced the
-                handwritten label off the bottom of every one. */}
+            {/* A taped print of one of his projects, in the same paper-and-
+                tape language as the hero pins and the process scenes. Shown
+                whole at 16:10 so nothing on the capture is sliced off. */}
             <div className="relative aspect-[6/5] w-full tilt-r">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.div
+                <motion.figure
                   key={current.id}
-                  className="absolute inset-0"
+                  className="absolute inset-x-[4%] top-1/2 -translate-y-1/2"
                   initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.06 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.02 }}
                   transition={{ duration: reduce ? 0.2 : 0.7, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  <Image
-                    src={current.shot}
-                    alt=""
-                    fill
-                    quality={86}
-                    sizes="(max-width: 1024px) 92vw, 34vw"
-                    className="object-contain object-center drop-shadow-[0_20px_36px_rgba(16,16,16,0.16)]"
-                  />
-                </motion.div>
+                  <div className="relative border border-[var(--line-paper)] bg-frame p-2.5 shadow-[0_26px_50px_-28px_var(--shade)]">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-soft">
+                      {current.image ? (
+                        <Image
+                          src={current.image}
+                          alt=""
+                          fill
+                          quality={86}
+                          sizes="(max-width: 1024px) 92vw, 34vw"
+                          className="object-cover object-top"
+                        />
+                      ) : null}
+                    </div>
+                    <Image
+                      src="/collage/paper/black-tape.png"
+                      alt=""
+                      width={80}
+                      height={43}
+                      className="absolute -top-3.5 left-1/2 w-[4rem] -translate-x-1/2 -rotate-3"
+                    />
+                    {current.caption ? (
+                      <figcaption className="note mt-2.5 px-1">{current.caption}</figcaption>
+                    ) : null}
+                  </div>
+                </motion.figure>
               </AnimatePresence>
               {/* The accent bar that used to edge the dark card is gone. With
                   the card removed it floated at the tilt's angle under the

@@ -78,7 +78,7 @@ export function About() {
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.5 }}
             >
-              yes, I built it too
+              designer + developer
             </motion.span>
           </div>
 
@@ -93,34 +93,29 @@ export function About() {
               as="h2"
               id="about-heading"
               className="t-display mt-6 max-w-[14ch] text-ink"
-              /* The name itself ends in a full stop ("Bia Z."), so the
-                 sentence must not add a second one — and must still close
-                 properly if the name ever stops ending in one. */
-              lines={[<>Hi, I&rsquo;m {me.name}{me.name.endsWith(".") ? "" : "."}</>]}
+              /* Guarded so the sentence never doubles a full stop if the
+                 name ever ends in one. */
+              lines={[<>Hi, I&rsquo;m {me.shortName}{me.shortName.endsWith(".") ? "" : "."}</>]}
             />
             <TextReveal
               as="p"
-              className="t-section mt-2 max-w-[18ch] text-ink/45"
-              lines={[
-                <>A {me.role}</>,
-                <>specialised in</>,
-                <>{me.platforms[0]}, {me.platforms[1]}</>,
-                <>&amp; {me.platforms[2]}</>,
-              ]}
+              className="t-section mt-2 max-w-[21ch] text-ink/45"
+              lines={me.aboutLines.map((line) => <>{line}</>)}
             />
 
             <div className="measure-wide mt-8 flex flex-col gap-5">
               <Reveal delay={1}>
                 <p className="t-body text-muted-ink">
-                  Are you searching for an expert WordPress developer, Shopify
-                  developer, or Webflow developer? That&rsquo;s the work:
-                  high-performance, responsive, conversion-focused websites,
-                  built so your team can run them afterwards.
+                  I&rsquo;m a Full Stack &amp; AI Developer specialising in
+                  scalable, production ready digital products for startups,
+                  businesses and personal brands. I engineer high performance
+                  websites, mobile apps and AI powered platforms that are fast,
+                  user friendly, and built for measurable results.
                 </p>
               </Reveal>
               <Reveal delay={2}>
                 <p className="t-body text-muted-ink">
-                  Want a hand with yours?{" "}
+                  Have a project in mind?{" "}
                   {/* Opens the enquiry form rather than an address. Nothing to
                       write to is published, and a dead link reads worse than
                       no link at all. */}

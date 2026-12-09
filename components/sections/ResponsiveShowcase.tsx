@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
-import { responsiveShowcase as project } from "@/data/projects";
+import { responsiveShowcase, type ResponsiveShowcaseEntry } from "@/data/projects";
 import { BrowserFrame, DeviceFrame } from "@/components/ui/BrowserFrame";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -11,8 +11,18 @@ import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 
 const annotations = ["Responsive", "Fast", "Accessible", "Intentional"];
 
-/** The one visual idea: three widths of the same real project, assembling on scroll. */
+/**
+ * The one visual idea: three widths of the same real project, assembling on
+ * scroll. It only renders when real desktop, tablet and phone captures of one
+ * build exist (`responsiveShowcase` in data/projects.ts) — showing unrelated
+ * screenshots side by side would misrepresent the work.
+ */
 export function ResponsiveShowcase() {
+  if (!responsiveShowcase) return null;
+  return <Showcase project={responsiveShowcase} />;
+}
+
+function Showcase({ project }: { project: ResponsiveShowcaseEntry }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useSafeReducedMotion();
 

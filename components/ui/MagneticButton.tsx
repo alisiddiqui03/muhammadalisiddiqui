@@ -116,7 +116,7 @@ export function MagneticButton({
         className={cx(
           "relative z-10 inline-flex items-center gap-2.5 transition-colors duration-300",
           variant === "outline" ? "group-hover:text-paper" : "",
-          variant === "solid" && tone === "paper" ? "group-hover:text-white" : "",
+          variant === "solid" ? "group-hover:text-white" : "",
         )}
       >
         {children}

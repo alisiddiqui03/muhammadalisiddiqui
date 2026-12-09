@@ -13,7 +13,8 @@ import {
   useTransform,
 } from "motion/react";
 import { phases } from "@/data/process";
-import { portfolioProjects } from "@/data/portfolio";
+import { useAiGuideOptional } from "@/context/AiGuideContext";
+import { processShowcase } from "@/data/portfolio";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { CollageElement } from "@/components/collage/CollageElement";
 import { usePointer } from "@/components/collage/usePointer";
@@ -39,11 +40,9 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * step is about rather than at random — discovery, structure, art direction,
  * the build, the launch.
  */
-const STEP_SITES = ["eleken", "terminal-industries", "lusion", "cuberto", "flowers-for-society"];
-
-const SHOWCASE = STEP_SITES.map(
-  (slug) => portfolioProjects.find((p) => p.slug === slug) ?? portfolioProjects[0],
-);
+/* Chosen in `processShowcase` (data/portfolio.ts). Wraps if a step is ever
+   added without a site, so no step is left holding an empty frame. */
+const SHOWCASE = phases.map((_, i) => processShowcase[i % processShowcase.length]);
 
 /**
  * One colour per step, from the site's four.
@@ -151,6 +150,8 @@ export function Process() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const reduce = useSafeReducedMotion();
+  /* The AI guide narrates the step in view. */
+  const guide = useAiGuideOptional();
   const { px, py, onPointerMove, onPointerLeave } = usePointer();
 
   const { scrollYProgress } = useScroll({
@@ -161,6 +162,7 @@ export function Process() {
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const next = Math.min(phases.length - 1, Math.max(0, Math.floor(v * phases.length)));
     setActive((prev) => (prev === next ? prev : next));
+    guide?.setProcessStep(next);
   });
 
   /**
@@ -397,7 +399,7 @@ export function Process() {
                         exit={{ opacity: 0, x: -22, scale: 0.97 }}
                         transition={{ duration: 0.62, ease: EASE }}
                       >
-                        <div className="relative bg-paper p-2 shadow-[0_26px_60px_-34px_rgba(16,16,16,0.6)]">
+                        <div className="relative border border-[var(--line-paper)] bg-frame p-2 shadow-[0_26px_60px_-34px_var(--shade)]">
                           <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-soft">
                             <Image
                               src={SHOWCASE[active].desktopImage}
@@ -505,7 +507,7 @@ export function Process() {
           {phases.map((p, i) => {
             const on = i === active;
             return (
-              <li key={p.number} className="relative pl-11">
+              <li key={p.number} data-guide-step={i} className="relative pl-11">
                 {/* the drawn segment between this step and the next */}
                 {i < phases.length - 1 ? (
                   <ProcessPathVertical
@@ -515,7 +517,10 @@ export function Process() {
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => setActive(on ? -1 : i)}
+                  onClick={() => {
+                    setActive(on ? -1 : i);
+                    if (!on) guide?.setProcessStep(i);
+                  }}
                   aria-expanded={on}
                   className="w-full cursor-pointer py-5 text-left"
                 >
@@ -551,7 +556,7 @@ export function Process() {
 
                       {/* The same per-step site as the desktop scene, so the
                           two layouts tell the identical story. */}
-                      <figure className="relative mt-5 bg-paper p-1.5 shadow-[0_18px_40px_-28px_rgba(16,16,16,0.55)]">
+                      <figure className="relative mt-5 border border-[var(--line-paper)] bg-frame p-1.5 shadow-[0_18px_40px_-28px_var(--shade)]">
                         <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-soft">
                           <Image
                             src={SHOWCASE[i].desktopImage}

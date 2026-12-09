@@ -1,9 +1,17 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   DESIGN SYSTEM
+   DESIGN SYSTEM: two themes, one set of names
 
-   Cream and ink carry the page. Three accents exist and they are rationed:
+   "paper" is always the SURFACE and "ink" is always the TYPE. The values
+   below are the default LIGHT theme (warm cream editorial). The Warm
+   Obsidian DARK theme re-points the same tokens under
+   `html[data-theme="dark"]` (further down), so every component follows the
+   toggle without knowing it exists. Bands that are dark in both themes
+   (Work, Contact, footer, viewer, modals, mobile menu) carry
+   `.theme-island` / `.on-ink`, which pins the dark pairing locally.
+
+   Cream and ink carried the original page. Three accents exist and they are rationed:
    cobalt for structure and links, lime for one loud moment per screen at
    most, coral for warmth. Roughly 70 / 20 / 7 / 3. If a section reaches for
    two accents at once, one of them is wrong.
@@ -11,32 +19,44 @@
 
 @theme {
   /* Surfaces --------------------------------------------------------------- */
+  /* type */
   --color-ink: #101010;
+  /* dark wells behind screenshots (dark in both themes) */
   --color-ink-soft: #161618;
   --color-ink-raised: #1f1f22;
+  /* surfaces: canvas, band, card */
   --color-paper: #f2eee3;
   --color-paper-soft: #e7e3da;
   --color-paper-deep: #dbd6ca;
+  /* photo frames and floating cards */
+  --color-frame: #f7f4ed;
+
+  /* explicit names for new work */
+  --color-obsidian: #0e0e10;
+  --color-surface: #16161a;
+  --color-card: #1e1e24;
+  --color-alabaster: #f4f1ea;
+  --color-stone: #b4b0a8;
+  --color-label: #7e7a72;
   /* The archive wall. A ground, not a fourth accent — cobalt at full volume
      read as pop art behind a page of type, so the work sits on midnight and
      lets lime and coral do the shouting. */
   --color-midnight: #131f45;
 
   /* Accent ----------------------------------------------------------------- */
-  --color-accent: #3157ff;          /* electric cobalt — the workhorse      */
-  /* Accent text on ink only reaches 3:1 — this variant clears AA at 8:1. */
-  --color-accent-soft: #9aabff;
+  --color-accent: #3157ff;          /* cobalt: structure, links, AI highlights */
+  --color-accent-soft: #9aabff;     /* cobalt text on dark bands, AA+ */
   --color-accent-deep: #2b45d8;
   --color-accent-tint: #e2e6ff;
 
-  --color-lime: #c9f84a;            /* one moment per screen, never text on cream */
+  --color-lime: #c9f84a;            /* chartreuse: one loud moment */
   --color-lime-deep: #a8e017;
-  --color-coral: #f34e32;
+  --color-coral: #f34e32;           /* signature vermilion */
   --color-coral-soft: #ffb8a7;
 
   /* Text ------------------------------------------------------------------- */
-  --color-muted: #9a978f;        /* muted text on ink   */
-  --color-muted-ink: #77736d;    /* muted text on paper */
+  --color-muted: #9a978f;        /* muted text on the dark bands */
+  --color-muted-ink: #6f6b65;    /* body and secondary copy      */
 
   /* Type ------------------------------------------------------------------- */
   --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, -apple-system,
@@ -52,9 +72,16 @@
 }
 
 :root {
-  /* One hairline on paper, one on ink. Nothing else draws a border. */
+  /* Hairlines and the paper grid. */
   --line-ink: rgba(242, 239, 232, 0.13);
   --line-paper: rgba(11, 11, 12, 0.14);
+  --line-grid: rgba(11, 11, 12, 0.08);
+
+  /* Theme aware effect colours (re-pointed in dark below). */
+  --shade: rgba(16, 16, 16, 0.5);
+  --bubble-bg: rgba(247, 244, 237, 0.94);
+  --chip-bg: rgba(255, 255, 255, 0.8);
+  --chip-hover: #3157ff;
 
   --gutter: clamp(1.25rem, 5vw, 5.5rem);
   --shell: 1560px;
@@ -68,7 +95,52 @@
   --step: clamp(5.5rem, 13vh, 13.75rem);
   --step-lg: clamp(7rem, 17vh, 16rem);
 
+  color-scheme: light;
+}
+
+/* --------------------------------------------------------------------------
+   Warm Obsidian (dark) theme: same token names, new values.
+   -------------------------------------------------------------------------- */
+html[data-theme="dark"] {
   color-scheme: dark;
+
+  --color-ink: #f4f1ea;          /* warm alabaster type */
+  --color-ink-soft: #1e1e24;
+  --color-ink-raised: #26262e;
+  --color-paper: #0e0e10;        /* warm obsidian canvas */
+  --color-paper-soft: #16161a;   /* band */
+  --color-paper-deep: #1e1e24;   /* card */
+  --color-frame: #1e1e24;
+  --color-midnight: #121216;
+
+  --color-accent: #3b82f6;
+  --color-accent-soft: #93c5fd;
+  --color-accent-deep: #2563eb;
+  --color-accent-tint: #172238;
+  --color-lime: #c8f542;
+  --color-lime-deep: #c8f542;
+  --color-coral: #f0544f;
+  --color-coral-soft: #ffb3ae;
+
+  --color-muted: #9e9a92;
+  --color-muted-ink: #b4b0a8;    /* stone */
+
+  --line-ink: rgba(244, 241, 234, 0.14);
+  --line-paper: rgba(244, 241, 234, 0.14);
+  --line-grid: rgba(244, 241, 234, 0.08);
+
+  --shade: rgba(0, 0, 0, 0.75);
+  --bubble-bg: rgba(26, 26, 32, 0.95);
+  --chip-bg: #26262e;
+  --chip-hover: #93c5fd;
+}
+
+/* The theme switch: the new theme is revealed through a growing circle
+   (see ThemeToggle). Turn the default cross fade off so only the wipe runs. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* --------------------------------------------------------------------------
@@ -297,8 +369,17 @@ button {
   background: var(--line-ink);
 }
 
+/* Dark islands: restore the original pairing locally (paper = light type,
+   ink = dark surface), so components written for these bands keep working. */
+.on-ink,
+.theme-island {
+  --color-paper: #f4f1ea;
+  --color-ink: #0e0e10;
+  --color-muted: #9e9a92;
+  --color-muted-ink: #b4b0a8;
+}
 .on-ink {
-  background: var(--color-ink);
+  background: #16161a;
   color: var(--color-paper);
 }
 
@@ -452,11 +533,7 @@ button {
  */
 .lg-ivory {
   color: var(--color-ink);
-  background: linear-gradient(
-    150deg,
-    rgba(255, 253, 248, 0.82) 0%,
-    rgba(246, 243, 235, 0.66) 100%
-  );
+  background: linear-gradient(150deg, rgba(255, 253, 248, 0.82) 0%, rgba(246, 243, 235, 0.66) 100%);
   border: 1px solid rgba(255, 255, 255, 0.75);
   -webkit-backdrop-filter: blur(18px) saturate(115%);
   backdrop-filter: blur(18px) saturate(115%);
@@ -466,11 +543,21 @@ button {
     0 18px 40px -22px rgba(11, 11, 12, 0.4);
 }
 .lg-ivory::before {
-  background: radial-gradient(
-    120% 90% at 12% 0%,
-    rgba(255, 255, 255, 0.9),
-    rgba(255, 255, 255, 0) 60%
-  );
+  background: radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%);
+}
+/* Dark theme: the hero pill becomes dark frosted glass. */
+html[data-theme="dark"] .lg-ivory {
+  color: var(--color-alabaster);
+  background: linear-gradient(150deg, rgba(30, 30, 36, 0.88) 0%, rgba(22, 22, 26, 0.8) 100%);
+  border: 1px solid rgba(244, 241, 234, 0.14);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  backdrop-filter: blur(18px) saturate(115%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(244, 241, 234, 0.08),
+    0 18px 40px -18px rgba(0, 0, 0, 0.7);
+}
+html[data-theme="dark"] .lg-ivory::before {
+  background: radial-gradient(120% 90% at 12% 0%, rgba(244, 241, 234, 0.08), rgba(244, 241, 234, 0) 60%);
 }
 
 /* ---- the hero panel ---- */
@@ -1153,14 +1240,15 @@ button {
 }
 .sticker-lime {
   background: var(--color-lime);
-  color: var(--color-ink);
+  color: #0e0e10;
 }
 .sticker-coral {
   background: var(--color-coral);
-  color: var(--color-ink);
+  color: #0e0e10;
 }
 .sticker-accent {
-  background: var(--color-accent);
+  /* deep cobalt: white small caps clear AA (about 5.2:1) */
+  background: var(--color-accent-deep);
   color: #fff;
 }
 
@@ -1371,4 +1459,42 @@ button {
   .group:hover .note-nudge {
     transform: none;
   }
+}
+
+
+/* --------------------------------------------------------------------------
+   Collage art on the dark canvas (dark theme only)
+
+   The cut-outs were drawn for cream paper. Measured per asset:
+   pure black monochrome pieces (tape, torn black paper, the arrow and dots)
+   are inverted to warm light; black line art that also carries colour gets a
+   thin alabaster outline instead, so its lime or blue survives. Matching on
+   `src` catches every next/image instance (its URL contains the file name).
+   -------------------------------------------------------------------------- */
+
+html[data-theme="dark"] img[src*="black-tape"],
+html[data-theme="dark"] img[src*="black-torn-paper"],
+html[data-theme="dark"] img[src*="17_black_torn_paper"],
+html[data-theme="dark"] img[src*="32_black_arrow_and_dots"] {
+  filter: invert(0.9) sepia(0.12);
+}
+
+html[data-theme="dark"] img[src*="13_black_scribble_with_lime"],
+html[data-theme="dark"] img[src*="14_cursor_arrow"],
+html[data-theme="dark"] img[src*="scribble-loops"] {
+  filter: drop-shadow(0 0 0.6px rgba(244, 241, 234, 0.95)) drop-shadow(0 0 0.6px rgba(244, 241, 234, 0.95));
+}
+
+/* Grain: multiply reads on cream but vanishes on obsidian. */
+html[data-theme="dark"] .grain::after {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+
+/* The AI guide's colour ring: multiply on cream, screen on obsidian. */
+.aura-blend {
+  mix-blend-mode: multiply;
+}
+html[data-theme="dark"] .aura-blend {
+  mix-blend-mode: screen;
 }

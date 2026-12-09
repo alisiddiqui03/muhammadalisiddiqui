@@ -10,12 +10,12 @@ import { Marquee } from "@/components/motion/Marquee";
  * actually consist of says the same thing without the boardroom voice.
  */
 const WORDS = [
-  "wordpress",
-  "shopify",
-  "webflow",
-  "figma to cms",
-  "fast sites",
-  "good type",
+  "ai apps",
+  "hybrid apps",
+  "custom web apps",
+  "crm",
+  "saas",
+  "automation",
   "repeat",
 ];
 
@@ -29,7 +29,7 @@ export function IdentityStrip() {
         items={WORDS}
         duration={38}
         separator="✦"
-        className="text-ink [font-size:clamp(1.3rem,3.4vw,2.6rem)] [font-weight:500] [letter-spacing:-0.03em]"
+        className="text-[#0e0e10] [font-size:clamp(1.3rem,3.4vw,2.6rem)] [font-weight:500] [letter-spacing:-0.03em]"
       />
     </section>
   );

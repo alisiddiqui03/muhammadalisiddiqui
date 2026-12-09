@@ -1,28 +1,20 @@
-# Profile assets
+# Portrait
 
-`bia-z.webp` is the canonical portrait — the standing figure flattened onto
-an opaque cream ground, used for OpenGraph, Twitter cards and anywhere an
-avatar is needed. It is deliberately not transparent: several clients render
-alpha as black.
+`portrait.webp` is M Ali Siddiqui's collage portrait: the supplied photo with its
+flat cream background removed (flood filled from the edges, ~1px feathered
+edge), so the white sticker contours sit straight on the page. It's
+1100×1469, close to the 3:4 box the layout was designed around. The original
+is kept in `portfolio-migration-data/assets/portrait/`.
 
-The section figures live in `public/collage/portraits/`:
+It is used by:
 
-| file                | used by  | why                                             |
-| ------------------- | -------- | ----------------------------------------------- |
-| `bia-hero.webp`     | Hero     | narrowest silhouette, so it can be very tall     |
-| `bia-seated.webp`   | About    | seated with the laptop — reads as working        |
-| `bia-standing.webp` | Contact  | standing with laptop and bag                     |
-| `bia-coffee.webp`   | —        | spare                                            |
-| `bia-desk.webp`     | —        | spare                                            |
+| section | crop key | notes                                   |
+| ------- | -------- | --------------------------------------- |
+| About   | `frame`  | large, tilted, beside the introduction  |
+| Contact | `bust`   | smaller, bottom right (desktop only)    |
 
-These are full-length figures, which is what lets the hero work: the head sits
-in the top fifth, so a headline can cross the figure low without landing on the
-face. The previous head-and-shoulders crops could not do that — the face filled
-two thirds of the frame.
+The hero no longer shows a portrait. Its slot holds the AI guide (Alix).
 
-They arrive as clean cut-outs with their own collage already around them, so no
-torn-paper edge is applied and each section keeps its own decoration light near
-them.
-
-Originals are kept out of `public/` in `profile-source/` at the repo root — the
-supplied PNGs are ~2MB each and should never be served.
+To use different poses per section later, add more files here and point
+`portrait.sources` in `lib/site.ts` at them. Keep transparent backgrounds and
+roughly 3:4 proportions.

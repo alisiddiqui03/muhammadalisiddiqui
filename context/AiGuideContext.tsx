@@ -1,0 +1,278 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { PortfolioProject } from "@/data/projects";
+
+/* ==========================================================================
+   AI GUIDE: shared state for the robot companion.
+
+   Sections report themselves through an IntersectionObserver that lives in
+   the bot; the Work list reports hovered projects through `hoverProject` /
+   `leaveProjects`. The bot reads `activeSection` and `projectFocus` and
+   turns them into a pose and one or two sentences.
+
+   Every line here is written without dash characters, per the site's house
+   style, and every project pitch is assembled strictly from that project's
+   real fields.
+   ========================================================================== */
+
+/** The guide's name: "Ali" plus x for AI. Change it here and everywhere follows. */
+export const GUIDE_NAME = "Alix";
+
+export type GuideSection =
+  | "hero"
+  | "work"
+  | "about"
+  | "experience"
+  | "skills"
+  | "process"
+  | "faq"
+  | "contact";
+
+export type GuidePose = "wave" | "beckon" | "think" | "present" | "badge" | "point";
+
+export type GuideChip = { label: string; target: string };
+
+export type GuideLine = {
+  /** Stable id, so the typewriter and voice restart only on real changes. */
+  id: string;
+  text: string;
+  pose: GuidePose;
+  chips: GuideChip[];
+};
+
+const WORK: GuideChip = { label: "Explore Work ↓", target: "#work" };
+const WORK_UP: GuideChip = { label: "Explore Work ↑", target: "#work" };
+const STACK: GuideChip = { label: "Tech Stack", target: "#skills" };
+const TALK: GuideChip = { label: "Let's Talk ↗", target: "#contact" };
+
+export const SECTION_LINES: Record<GuideSection, GuideLine> = {
+  hero: {
+    id: "hero",
+    text: `Hi, I'm ${GUIDE_NAME}, Ali's AI companion! He builds AI powered apps, mobile products and custom web platforms, so scroll down to explore!`,
+    pose: "wave",
+    chips: [WORK, TALK],
+  },
+  work: {
+    id: "work",
+    text: "Hover over any project to preview it live, and I'll break down the tech and features Ali built!",
+    pose: "beckon",
+    chips: [STACK, TALK],
+  },
+  about: {
+    id: "about",
+    text: "Ali is a Full Stack & AI Developer who turns complex ideas into fast, scalable, production ready products.",
+    pose: "think",
+    chips: [STACK, TALK],
+  },
+  experience: {
+    id: "experience",
+    text: "From mobile apps to AI automation and enterprise CRMs, here's Ali's hands on engineering track record.",
+    pose: "present",
+    chips: [STACK, TALK],
+  },
+  skills: {
+    id: "skills",
+    text: "Flutter, Next.js, AI integrations and full stack commerce, engineered for speed and real world impact.",
+    pose: "badge",
+    chips: [WORK_UP, TALK],
+  },
+  /* The Process section speaks per step; this is its entry line (step 01). */
+  process: {
+    id: "process:0",
+    text: "Every great product starts with clarity: Ali maps out your goals and scope before writing a single line of code.",
+    pose: "present",
+    chips: [TALK],
+  },
+  faq: {
+    id: "faq",
+    text: "Got questions about the stack, the process or how Ali works? The answers are right here!",
+    pose: "point",
+    chips: [TALK],
+  },
+  contact: {
+    id: "contact",
+    text: "Ready to bring your idea to life? Click 'Start a project' or message Ali directly!",
+    pose: "point",
+    chips: [WORK_UP],
+  },
+};
+
+/** One line per Process step: 01 Talk, 02 Think, 03 Design, 04 Build, 05 Ship. */
+export const PROCESS_LINES: GuideLine[] = [
+  SECTION_LINES.process,
+  {
+    id: "process:1",
+    text: "Next comes architecture: wireframes, user flows and smart technical planning.",
+    pose: "think",
+    chips: [TALK],
+  },
+  {
+    id: "process:2",
+    text: "Custom UI/UX crafted from scratch: clean layouts, real content, zero generic templates.",
+    pose: "point",
+    chips: [TALK],
+  },
+  {
+    id: "process:3",
+    text: "Full stack engineering in action: clean frontend, solid backend and seamless AI integrations.",
+    pose: "badge",
+    chips: [TALK],
+  },
+  {
+    id: "process:4",
+    text: "Tested, deployed and handed over cleanly, so you can run your product with confidence.",
+    pose: "wave",
+    chips: [TALK],
+  },
+];
+
+/** "React, Vite and Node.js" */
+function listJoin(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** What the project's primary link says about where it lives. Facts only. */
+function whereItLives(p: PortfolioProject): string | null {
+  switch (p.linkKind) {
+    case "play store / app store":
+      return "It's live on Google Play and the App Store.";
+    case "play store":
+      return "It's live on Google Play.";
+    case "app store":
+      return "It's live on the App Store.";
+    case "live":
+      return "The live site opens right from the preview.";
+    case "github":
+      return "The code is on GitHub.";
+    default:
+      return null;
+  }
+}
+
+/**
+ * One or two sentences, built only from the project's own fields:
+ * its name, its summary, then its stack (or where it lives).
+ */
+export function pitchFor(p: PortfolioProject): GuideLine {
+  const summary = (p.summary ?? p.category ?? "").trim().replace(/\.$/, "");
+  const lead = summary
+    ? `${p.name}: ${summary.charAt(0).toLowerCase()}${summary.slice(1)}.`
+    : `${p.name}${p.category ? `, ${p.category.toLowerCase()}` : ""}.`;
+  const tech = p.tech?.filter(Boolean) ?? [];
+  const second = tech.length ? `Built with ${listJoin(tech.slice(0, 3))}.` : whereItLives(p);
+  return {
+    id: `project:${p.slug}`,
+    text: second ? `${lead} ${second}` : lead,
+    pose: "point",
+    chips: [TALK],
+  };
+}
+
+type GuideApi = {
+  activeSection: GuideSection;
+  setActiveSection: (s: GuideSection) => void;
+  /** The Process section's current step (0 to 4), reported by the section. */
+  processStep: number;
+  setProcessStep: (i: number) => void;
+  /** The project currently pitched, after debounce; null otherwise. */
+  projectFocus: PortfolioProject | null;
+  hoverProject: (p: PortfolioProject) => void;
+  leaveProjects: () => void;
+  /** The hero's slot element: the bot measures it to sit in the hero. */
+  heroSlot: HTMLElement | null;
+  registerHeroSlot: (el: HTMLElement | null) => void;
+};
+
+const Ctx = createContext<GuideApi | null>(null);
+
+/** Hover delay before a project is pitched, and before the list prompt returns. */
+const HOVER_DEBOUNCE = 180;
+const LEAVE_DELAY = 600;
+
+export function AiGuideProvider({ children }: { children: React.ReactNode }) {
+  const [activeSection, setActiveSection] = useState<GuideSection>("hero");
+  const [processStep, setProcessStepState] = useState(0);
+  const setProcessStep = useCallback((i: number) => {
+    setProcessStepState((prev) => (prev === i ? prev : Math.max(0, Math.min(PROCESS_LINES.length - 1, i))));
+  }, []);
+  const [projectFocus, setProjectFocus] = useState<PortfolioProject | null>(null);
+  const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
+  const hoverTimer = useRef<number | null>(null);
+  const leaveTimer = useRef<number | null>(null);
+
+  const clearTimers = useCallback(() => {
+    if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
+    if (leaveTimer.current) window.clearTimeout(leaveTimer.current);
+    hoverTimer.current = null;
+    leaveTimer.current = null;
+  }, []);
+
+  const hoverProject = useCallback(
+    (p: PortfolioProject) => {
+      clearTimers();
+      hoverTimer.current = window.setTimeout(() => setProjectFocus(p), HOVER_DEBOUNCE);
+    },
+    [clearTimers],
+  );
+
+  const leaveProjects = useCallback(() => {
+    clearTimers();
+    leaveTimer.current = window.setTimeout(() => setProjectFocus(null), LEAVE_DELAY);
+  }, [clearTimers]);
+
+  const registerHeroSlot = useCallback((el: HTMLElement | null) => setHeroSlot(el), []);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const api = useMemo<GuideApi>(
+    () => ({
+      activeSection,
+      setActiveSection,
+      processStep,
+      setProcessStep,
+      projectFocus,
+      hoverProject,
+      leaveProjects,
+      heroSlot,
+      registerHeroSlot,
+    }),
+    [activeSection, processStep, setProcessStep, projectFocus, hoverProject, leaveProjects, heroSlot, registerHeroSlot],
+  );
+
+  return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
+}
+
+export function useAiGuide(): GuideApi {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useAiGuide must be used inside <AiGuideProvider>");
+  return ctx;
+}
+
+/** For components that may render outside the provider (no-op fallback). */
+export function useAiGuideOptional(): GuideApi | null {
+  return useContext(Ctx);
+}
+
+/**
+ * The line to show right now: a hovered project wins, then the Process
+ * section's current step, then the section's own line.
+ */
+export function currentLine(
+  section: GuideSection,
+  processStep: number,
+  projectFocus: PortfolioProject | null,
+): GuideLine {
+  if (projectFocus) return pitchFor(projectFocus);
+  if (section === "process") return PROCESS_LINES[processStep] ?? SECTION_LINES.process;
+  return SECTION_LINES[section];
+}

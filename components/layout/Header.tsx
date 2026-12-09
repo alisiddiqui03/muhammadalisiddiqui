@@ -7,6 +7,7 @@ import { cx } from "@/lib/utils";
 import { ArrowUpRight } from "@/components/ui/Arrow";
 import { useModals } from "@/components/forms/ModalProvider";
 import { MobileMenu } from "./MobileMenu";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function Header() {
   const [compact, setCompact] = useState(false);
@@ -32,7 +33,7 @@ export function Header() {
         className={cx(
           "fixed inset-x-0 top-0 z-[130] transition-[background-color,border-color,backdrop-filter] duration-500",
           compact && !menuOpen
-            ? "border-b border-[var(--line-paper)] bg-paper/[0.97] backdrop-blur-xl"
+            ? "border-b border-ink/10 bg-paper/85 backdrop-blur-md"
             : "border-b border-transparent bg-transparent",
         )}
         animate={{ paddingBlock: compact ? 12 : 22 }}
@@ -42,13 +43,13 @@ export function Header() {
           {/* Wordmark */}
           <a
             href="#top"
-            aria-label={`${siteConfig.name} — back to top`}
+            aria-label={`${siteConfig.shortName}, back to top`}
             className={cx(
               "group relative z-10 flex items-baseline gap-[0.35em] text-[0.82rem] font-medium tracking-[0.16em] transition-colors duration-300",
-              menuOpen ? "text-paper" : "text-ink",
+              menuOpen ? "text-[#f4f1ea]" : "text-ink",
             )}
           >
-            <span className="text-[1rem] tracking-[0.12em]">{siteConfig.brand}</span>
+            <span className="whitespace-nowrap text-[1rem] tracking-[0.12em]">{siteConfig.brand}</span>
             <span
               aria-hidden="true"
               className="ml-2.5 hidden text-[0.58rem] normal-case tracking-[0.16em] opacity-45 md:inline"
@@ -80,18 +81,15 @@ export function Header() {
 
           {/* Right side */}
           <div className="flex items-center gap-4">
+            <ThemeToggle className="relative z-10" />
             <div className="hidden lg:block">
               <button
                 type="button"
                 onClick={openEnquiry}
-                className="group/cta relative inline-flex items-center gap-2 py-1 text-[0.95rem] tracking-[-0.01em] text-ink"
+                className="group/cta relative inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[0.9rem] font-medium tracking-[-0.01em] text-paper transition-colors duration-300 hover:bg-coral hover:text-ink"
               >
                 Let&rsquo;s talk
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-0.5 left-0 h-[2px] w-full origin-right scale-x-0 bg-coral transition-transform duration-[420ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover/cta:origin-left group-hover/cta:scale-x-100"
-                />
               </button>
             </div>
 
@@ -102,7 +100,7 @@ export function Header() {
               aria-controls="mobile-menu"
               className={cx(
                 "t-label relative z-10 flex items-center gap-2.5 py-2 transition-colors duration-300 lg:hidden",
-                menuOpen ? "text-paper" : "text-ink",
+                menuOpen ? "text-[#f4f1ea]" : "text-ink",
               )}
             >
               {menuOpen ? "Close" : "Menu"}

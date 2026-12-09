@@ -195,7 +195,7 @@ export function PortfolioViewer({
     <AnimatePresence>
       {open && project ? (
         <motion.div
-          className="fixed inset-0 z-[400]"
+          className="theme-island fixed inset-0 z-[400]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -217,7 +217,7 @@ export function PortfolioViewer({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label={`${project.name} — full screen preview`}
+            aria-label={`${project.name}, full screen preview`}
             data-cursor-theme="dark"
             className="absolute inset-0 flex flex-col"
             style={{ transformOrigin: origin }}
@@ -238,15 +238,17 @@ export function PortfolioViewer({
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="lg-btn lg-btn-ghost hidden h-10 items-center gap-2 px-5 text-[0.82rem] sm:inline-flex"
-                >
-                  {prettyUrl(project.url)}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
+                {project.url ? (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lg-btn lg-btn-ghost hidden h-10 items-center gap-2 px-5 text-[0.82rem] sm:inline-flex"
+                  >
+                    {project.displayUrl ?? prettyUrl(project.url)}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                ) : null}
                 <button
                   type="button"
                   onClick={onClose}
@@ -341,17 +343,45 @@ export function PortfolioViewer({
 
             {/* ---------------- bottom controls ---------------- */}
             <footer className="relative z-20 flex shrink-0 flex-wrap items-center justify-center gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:gap-4">
+              {/* What the project is — the archive and orbit only carry its
+                  name, so the viewer is where the summary gets said. */}
+              {project.summary ? (
+                <div className="hidden basis-full text-center md:block">
+                  <p className="t-body mx-auto max-w-[68ch] text-paper/60">{project.summary}</p>
+                  {project.tech?.length ? (
+                    <p className="t-label mt-1.5 text-white/35">{project.tech.join(" · ")}</p>
+                  ) : null}
+                </div>
+              ) : null}
+
               <PortfolioViewToggle value={mode} onChange={onModeChange} />
 
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="lg-btn lg-btn-primary group/cta inline-flex h-[2.9rem] items-center gap-2.5 px-6 text-[0.88rem]"
-              >
-                <span className="relative z-10">Visit Live Site</span>
-                <ArrowUpRight className="relative z-10 h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
-              </a>
+              {project.url ? (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lg-btn lg-btn-primary group/cta inline-flex h-[2.9rem] items-center gap-2.5 px-6 text-[0.88rem]"
+                >
+                  <span className="relative z-10">{project.linkLabel ?? "Visit Live Site"}</span>
+                  <ArrowUpRight className="relative z-10 h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
+                </a>
+              ) : null}
+
+              {/* Further links (e.g. the App Store beside Google Play), in the
+                  ghost style so the primary action still leads. */}
+              {project.secondaryLinks?.map((l) => (
+                <a
+                  key={l.url}
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lg-btn lg-btn-ghost group/cta inline-flex h-[2.9rem] items-center gap-2.5 px-6 text-[0.88rem]"
+                >
+                  <span className="relative z-10">{l.label}</span>
+                  <ArrowUpRight className="relative z-10 h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
+                </a>
+              ))}
 
               {/* thumb-friendly prev/next for touch */}
               <div className={cx("items-center gap-2 md:hidden", total > 1 ? "flex" : "hidden")}>
@@ -407,7 +437,7 @@ function DesktopPreview({
           <i className="block h-[6px] w-[6px] rounded-full bg-white/20" />
           <i className="block h-[6px] w-[6px] rounded-full bg-white/20" />
           <span className="t-meta ml-2 truncate text-[10px] text-white/40">
-            {prettyUrl(project.url)}
+            {project.displayUrl ?? prettyUrl(project.url)}
           </span>
         </div>
         {shot ? (
@@ -427,7 +457,11 @@ function DesktopPreview({
           >
             <Image
               src={src}
-              alt={`${project.name} — full page`}
+              alt={`${project.name}, full page`}
+              /* Eager: the visitor just asked for this image. Native lazy
+                 loading inside this scroll frame could stall indefinitely
+                 when the stage was short (e.g. two link buttons on a phone). */
+              loading="eager"
               width={1400}
               height={3200}
               quality={82}
@@ -439,9 +473,11 @@ function DesktopPreview({
           <Unavailable project={project} />
         )}
       </div>
-      <p className="t-meta mt-2.5 text-center text-[0.66rem] text-white/25">
-        Scroll inside the frame to read the full page
-      </p>
+      {shot ? (
+        <p className="t-meta mt-2.5 text-center text-[0.66rem] text-white/25">
+          Scroll inside the frame to read the full page
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -474,6 +510,7 @@ function MobilePreview({
             <Image
               src={project.mobileImage}
               alt={`${project.name} on mobile`}
+              loading="eager"
               width={780}
               height={1690}
               quality={82}
@@ -504,17 +541,19 @@ function Unavailable({
       )}
     >
       <p className="t-sub text-paper">{project.name}</p>
-      <p className="t-meta text-white/40">{prettyUrl(project.url)}</p>
+      <p className="t-meta text-white/40">{project.displayUrl ?? prettyUrl(project.url)}</p>
       <p className="t-label mt-1 text-paper/50">Preview unavailable</p>
-      <a
-        href={project.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="lg-btn lg-btn-ghost mt-4 inline-flex h-10 items-center gap-2 px-5 text-[0.82rem]"
-      >
-        Visit Live Site
-        <ArrowUpRight className="h-3.5 w-3.5" />
-      </a>
+      {project.url ? (
+        <a
+          href={project.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="lg-btn lg-btn-ghost mt-4 inline-flex h-10 items-center gap-2 px-5 text-[0.82rem]"
+        >
+          {project.linkLabel ?? "Visit Live Site"}
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </a>
+      ) : null}
     </div>
   );
 }

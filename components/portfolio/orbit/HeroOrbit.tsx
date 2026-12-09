@@ -435,7 +435,7 @@ export function HeroOrbit() {
                     slot.project.cursorTheme === "light" ? "view-light" : "view-dark"
                   }
                   onClick={(e) => open(slot.project.slug, e.currentTarget)}
-                  aria-label={`${slot.project.name} — open preview`}
+                  aria-label={`${slot.project.name}, open preview`}
                   className="orbit-plate-face block w-full"
                 >
                   <Image
@@ -474,7 +474,7 @@ export function HeroOrbit() {
               type="button"
               onClick={(e) => open(activeProject.slug, e.currentTarget)}
               className="lg lg-ivory pointer-events-auto flex items-center gap-3 rounded-full py-2 pl-4 pr-3 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
-              aria-label={`${activeProject.name} — open preview`}
+              aria-label={`${activeProject.name}, open preview`}
             >
               <span className="t-meta tnum text-[0.62rem] text-muted-ink">
                 {String(activeNumber).padStart(2, "0")}

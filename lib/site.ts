@@ -1,152 +1,191 @@
 /**
  * Central content configuration.
  *
- * One person, not a company. Everything identifying her lives in `me` below —
+ * One person, not a company. Everything identifying him lives in `me` below —
  * change those fields and the name and role update everywhere: header, footer,
- * metadata, JSON-LD and form copy. Nothing about her identity is hard-coded in
- * a component.
+ * metadata, JSON-LD and form copy.
  *
- * There is deliberately no address or domain here. See `siteUrl` below.
- *
- * She goes by the short form everywhere, so `name` and `brand` are the same
- * name — `brand` is only its all-caps setting, which the header lockup and the
- * modal eyebrow want. Everything else — About, footer, SEO title, OpenGraph,
- * Person schema — reads `name`.
+ * Every value here is taken from the audited content of his previous portfolio
+ * (see `portfolio-migration-data/` at the workspace root). Invent nothing: if a
+ * fact is not in that audit, it does not belong here.
  */
 export const me = {
-  /** How she is named everywhere: introductions, metadata, structured data. */
-  name: "Bia Z.",
-  /** The same name, set in caps for the header lockup. Not a second name. */
-  brand: "BIA Z.",
-  role: "CMS Developer",
-  /** The three platforms the practice is actually built on. */
-  platforms: ["WordPress", "Shopify", "Webflow"],
+  /** Full name — introductions, metadata, structured data. */
+  name: "M Ali Siddiqui",
+  /** The name he goes by on the site: wordmark, footer, About heading. */
+  shortName: "M Ali Siddiqui",
+  /** The short name in caps, for the header lockup and modal eyebrow. */
+  brand: "M ALI SIDDIQUI",
+  /** Initials, for the portrait placeholder (his previous site's monogram). */
+  initials: "AS",
+  role: "Full Stack & AI Developer",
+  /** The role split at the ampersand, so headings can break it cleanly. */
+  roleParts: ["Full Stack", "AI Developer"],
+  /**
+   * What he builds, in the terms clients search for. Shown in the hero rail,
+   * the hero ring and the footer. The About heading and footer assume three.
+   */
+  platforms: ["AI Apps", "Hybrid Apps", "Custom Web Apps"],
+  /** The About sub heading, one masked line each (keep each under ~21ch). */
+  aboutLines: ["Full Stack & AI", "Developer building", "AI apps, hybrid apps,", "web apps & CRMs"],
 } as const;
 
 /**
- * Canonical origin — deliberately unset.
+ * Canonical origin — set at deploy time.
  *
- * No domain is claimed for this site yet, and inventing one would put a false
- * address into the canonical tag, OpenGraph and structured data, where search
- * engines read it as fact. Everything that needs an absolute URL checks this
- * first and omits the field when it is null, so the metadata stays honest and
- * simply says less. Set `NEXT_PUBLIC_SITE_URL` at deploy time to restore it.
+ * His previous site declared `https://alisiddiqui.dev`, but the audit could
+ * not confirm it is live, so it is not assumed here. Set
+ * `NEXT_PUBLIC_SITE_URL` to restore canonical, OpenGraph and JSON-LD URLs.
  */
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || null;
 
-/** "CMS Developer · WordPress · Shopify · Webflow" — the positioning line. */
+/** "Full Stack Developer & UI/UX Designer · Flutter · React · WordPress" */
 export const positioning = `${me.role} · ${me.platforms.join(" · ")}`;
 
 export const siteConfig = {
   name: me.name,
+  shortName: me.shortName,
   brand: me.brand,
-  tagline: positioning,
+  tagline: me.role,
   description:
-    "I'm Bia Z. — a CMS developer building high-performance WordPress, Shopify and Webflow sites. Figma to CMS, theme and template customisation, and the integrations that make it all actually work.",
+    "M Ali Siddiqui, Full Stack & AI Developer building AI powered apps, hybrid mobile apps for iOS and Android, custom web apps, CRMs and fintech platforms. View the work and get in touch for your next project.",
 
-  /** Sits under the wordmark, in the footer and in the hero rail. */
-  discipline: "CMS developer",
+  /** Sits under the wordmark. */
+  discipline: "full stack & ai developer",
 
-  /* No public address. The enquiry form is the only way in, and it posts to
-     whatever `ENQUIRY_TO_EMAIL` names on the server — the inbox is never
-     shipped to the browser. */
+  email: "ali.siddiqui0324@gmail.com",
 
-  responseNote: "I usually reply within a day.",
-  availability: "available for selected projects",
-  availabilityWindow: "Q4 '26",
+  /** Supplied by him (an Italian mobile, written with the +39 country code). */
+  phone: { display: "+39 392 802 3020", href: "tel:+393928023020" },
 
-  timezones: "PKT — working with clients worldwide",
+  responseNote: "I'll try my best to get back to you!",
+  availability: "available for hire",
 
+  location: "Italy",
+
+  /** Profiles. `null` hides a link; every one here was supplied by him. */
   social: {
-    linkedin: "#",
-    instagram: "#",
-    x: "#",
+    github: "https://github.com/alisiddiqui03",
+    linkedin: "https://www.linkedin.com/in/alisiddiquidev/" as string | null,
+    instagram: "https://www.instagram.com/alisiddiqui.dev/" as string | null,
+    whatsapp: "https://wa.me/393928023020" as string | null,
   },
 
   nav: [
     { label: "Work", href: "#work" },
     { label: "About", href: "#about" },
+    { label: "Experience", href: "#experience" },
     { label: "Skills", href: "#skills" },
     { label: "Contact", href: "#contact" },
   ],
 } as const;
 
+export type SocialLink = {
+  key: "github" | "linkedin" | "instagram" | "whatsapp";
+  label: string;
+  href: string;
+};
+
+const allSocial: Array<Omit<SocialLink, "href"> & { href: string | null }> = [
+  { key: "linkedin", label: "LinkedIn", href: siteConfig.social.linkedin },
+  { key: "instagram", label: "Instagram", href: siteConfig.social.instagram },
+  { key: "github", label: "GitHub", href: siteConfig.social.github },
+  { key: "whatsapp", label: "WhatsApp", href: siteConfig.social.whatsapp },
+];
+
+/** Social links that actually exist, in display order. */
+export const socialLinks: SocialLink[] = allSocial.filter((l): l is SocialLink => Boolean(l.href));
+
 /**
  * Portrait slot.
  *
- * Three supplied full-length figures, one per section, so she is never the
- * same picture twice on one page. They are cut-outs with their own collage
- * around them and sit on their own layer above the page's paper.
+ * The site is composed around three full-length cut-out figures — Hero,
+ * About and Contact. None has been supplied yet, so `hasPortrait` is false
+ * and each slot renders a monogram placeholder in the same box, keeping the
+ * composition intact.
  *
- * `/profile/bia-z.webp` is the flattened version on an opaque cream ground
- * for OpenGraph and avatars, where transparency renders as black in several
- * clients.
+ * To switch the real figures on: drop the three files below into
+ * `public/profile/` (transparent cut-outs, 3:4, ideally 1086×1448) and set
+ * `hasPortrait: true`. See `public/profile/README.md`.
  */
 export const portrait = {
-  src: "/profile/bia-z.webp",
   hasPortrait: true,
-  alt: `${me.name} — ${me.role}`,
+  alt: `${me.name}, ${me.role}`,
+  /* One supplied portrait (his collage cut-out, background removed) serves
+     About and Contact. The hero slot now holds the AI guide, so `tall` is
+     only a fallback. Swap in separate poses later by changing these paths. */
+  sources: {
+    tall: { src: "/profile/portrait.webp", w: 1100, h: 1469 },
+    frame: { src: "/profile/portrait.webp", w: 1100, h: 1469 },
+    bust: { src: "/profile/portrait.webp", w: 1100, h: 1469 },
+  },
 } as const;
 
-/** Small true facts. Editable; invent nothing. */
+/** Share image. Text-only card in the site palette until a portrait exists. */
+export const shareImage = {
+  src: "/og.png",
+  width: 1200,
+  height: 630,
+} as const;
+
+/** Small true facts, all from the audit. */
 export const personalFacts = [
-  { k: "Building from", v: "USA" },
-  { k: "Working with", v: "clients worldwide" },
-  { k: "Usually in", v: "Figma + VS Code" },
+  { k: "Based in", v: "Italy" },
+  { k: "Working", v: "Remote" },
+  { k: "Designing since", v: "2018" },
 ] as const;
 
-/**
- * Hero sticker. Unpacks the one subjective word in the headline into three
- * things that are actually measurable, so "personality" reads as a way of
- * working rather than a mood. Her own vocabulary — nothing added.
- */
-export const personalityKeywords = ["fast", "responsive", "conversion-focused"] as const;
+/** Hero ring: how he works, plus the AI angle. */
+export const personalityKeywords = ["ai powered", "clean code", "performance", "fast delivery"] as const;
 
 /**
- * About — the specialisation list, straight from the Upwork profile.
- * Rendered as a scannable two-column list rather than a run-on sentence.
- * Editable, but invent nothing: these are the services actually offered.
+ * About — what he builds, as a scannable two-column list. Every line is
+ * drawn from the audited projects and experience; nothing added.
  */
 export const specialties = [
-  "Custom development",
-  "Theme customization",
-  "Figma to WordPress",
-  "Figma to Shopify",
-  "Figma to Webflow",
-  "Elementor Pro",
-  "DIVI",
-  "AVADA",
-  "Liquid",
-  "CRO",
-  "Replit AI Apps",
-  "Custom integrations",
+  "AI powered apps",
+  "AI integrations & automation",
+  "Hybrid apps for iOS & Android",
+  "Custom web apps",
+  "CRM & admin dashboards",
+  "SaaS platforms",
+  "Fintech & trading apps",
+  "Ecommerce platforms",
+  "Real time apps & live tracking",
+  "Payments (Stripe, PayPal)",
+  "API & third party integrations",
+  "MVPs for startups",
 ] as const;
 
-/** One line, not a section. Ordered by what actually fills the week. */
+/** One line, not a section — his declared tools plus the core stacks. */
 export const tools = [
-  "WordPress",
-  "Shopify",
-  "Webflow",
-  "Elementor",
-  "Liquid",
-  "Figma",
-  "PHP",
+  "Flutter",
+  "Next.js",
+  "Node.js",
+  "Firebase",
+  "AI APIs",
+  "PostgreSQL",
+  "MongoDB",
+  "AWS",
+  "Docker",
+  "Git",
 ] as const;
 
 /** Budget bands shown in the enquiry modal. Purely UI copy — edit freely. */
 export const budgetBands = [
   "Under $2k",
-  "$2k – $5k",
-  "$5k – $10k",
+  "$2k to $5k",
+  "$5k to $10k",
   "$10k+",
   "Not sure yet",
 ] as const;
 
+/** The kinds of work in the audited portfolio. */
 export const projectTypes = [
-  "WordPress Site",
-  "Shopify Store",
-  "Webflow Site",
-  "Figma to CMS",
-  "Redesign / Migration",
+  "AI App",
+  "Hybrid Mobile App",
+  "Custom Web App",
+  "CRM / Dashboard",
+  "Ecommerce Store",
   "Something Else",
 ] as const;

@@ -1,6 +1,8 @@
 import { CursorProvider } from "@/components/motion/CursorProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ModalProvider } from "@/components/forms/ModalProvider";
+import { AiGuideProvider } from "@/context/AiGuideContext";
+import { AiGuideBot } from "@/components/AiGuideBot";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -9,6 +11,7 @@ import { Hero } from "@/components/sections/Hero";
 import { IdentityStrip } from "@/components/sections/IdentityStrip";
 import { PortfolioArchive } from "@/components/portfolio/PortfolioArchive";
 import { About } from "@/components/sections/About";
+import { Experience } from "@/components/sections/Experience";
 import { Services } from "@/components/sections/Services";
 import { Process } from "@/components/sections/Process";
 import { ResponsiveShowcase } from "@/components/sections/ResponsiveShowcase";
@@ -31,22 +34,26 @@ export default function Home() {
   return (
     <CursorProvider>
       <ModalProvider>
+        <AiGuideProvider>
         <SmoothScroll />
         <ScrollProgress />
         <Header />
 
         <main id="main">
-          {/* 01 — Bia, in her own collage */}
+          {/* 01 — the hero collage */}
           <Hero />
 
           {/* 02 — lime marquee */}
           <IdentityStrip />
 
-          {/* 03 — the work: midnight wall, all twenty-five */}
+          {/* 03 — the work: midnight wall, every project */}
           <PortfolioArchive />
 
           {/* 04 — coral moment */}
           <About />
+
+          {/* 04b — the roles behind the work */}
+          <Experience />
 
           {/* 05 — four big words */}
           <Services />
@@ -54,7 +61,7 @@ export default function Home() {
           {/* 06 — how this usually goes */}
           <Process />
 
-          {/* 07 — craft, on real work */}
+          {/* 07 — craft, on real work (renders once real captures exist) */}
           <ResponsiveShowcase />
 
           {/* 08 — four questions */}
@@ -65,6 +72,10 @@ export default function Home() {
         </main>
 
         <Footer />
+
+        {/* The robot companion: sits in the hero, then parks in the margin. */}
+        <AiGuideBot />
+        </AiGuideProvider>
       </ModalProvider>
     </CursorProvider>
   );

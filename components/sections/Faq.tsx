@@ -21,7 +21,9 @@ export function Faq() {
               as="h2"
               id="faq-heading"
               className="t-display mt-7 text-ink"
-              lines={[<>Before</>, <>you ask.</>]}
+              /* Strings, not JSX: this is a Server Component, and an array of
+                 unkeyed elements passed to a client component trips React's key check. */
+              lines={["Before", "you ask."]}
             />
             <p className="t-body measure mt-8 text-muted-ink">
               The four things everyone asks first.

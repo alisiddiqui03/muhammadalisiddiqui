@@ -78,7 +78,7 @@ export function ReviewModal({
             </h2>
             <p className="t-body measure mt-6 text-muted">
               I&rsquo;ll go through it properly and write back with what
-              I&rsquo;d change and why — UX, design, conversion, performance. No
+              I&rsquo;d change and why: UX, design, conversion, performance. No
               deck, no pitch call required.
             </p>
 
@@ -166,7 +166,7 @@ export function ReviewModal({
             </h2>
             <p className="t-body-lg measure mt-7 text-muted">
               {state.status === "sent"
-                ? `Thanks — the review is on my list. ${siteConfig.responseNote}`
+                ? `Thanks! The review is on my list. ${siteConfig.responseNote}`
                 : state.message}
             </p>
             <button

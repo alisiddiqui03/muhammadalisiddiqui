@@ -10,27 +10,24 @@ import {
   useTransform,
 } from "motion/react";
 import { siteConfig, me, personalityKeywords } from "@/lib/site";
-import { portfolioProjects } from "@/data/portfolio";
+import { heroPinned } from "@/data/portfolio";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ArrowDown, ArrowUpRight } from "@/components/ui/Arrow";
 import { useModals } from "@/components/forms/ModalProvider";
 import { HeroOrbit } from "@/components/portfolio/orbit/HeroOrbit";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { CollageElement } from "@/components/collage/CollageElement";
-import { PortraitCollage } from "@/components/collage/PortraitCollage";
+import { AiGuideHeroSlot } from "@/components/AiGuideBot";
 import { CurvedTypeRing } from "@/components/collage/CurvedTypeRing";
 import { PixelAccents } from "@/components/collage/PixelAccents";
 import { usePointer } from "@/components/collage/usePointer";
 import { GridPatch, Halftone, Corners } from "@/components/collage/Marks";
 
-/** Two real projects, pinned like photographs. */
-const PINNED = ["cuberto", "star-atlas"] as const;
-
 /**
  * The hero.
  *
  * Built from the separated collage pieces, not from the source sheet — paper,
- * objects, doodles and Bia each sit on their own layer with their own
+ * objects, doodles and the portrait each sit on their own layer with their own
  * parallax strength, so the composition has real depth rather than being one
  * flat picture behind the type.
  *
@@ -69,7 +66,8 @@ export function Hero() {
   const copyOpacity = useTransform([copyIn, fade], ([a, b]: number[]) => a * b);
   const lift = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-12%"]);
 
-  const pinned = PINNED.map((s) => portfolioProjects.find((p) => p.slug === s)).filter(Boolean);
+  /* Two real projects, pinned like photographs (see `heroPinned`). */
+  const pinned = heroPinned;
 
   const enter = (delay: number) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 22 },
@@ -92,19 +90,23 @@ export function Hero() {
           over open paper. */}
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper" />
 
+      {/* The fading layers below carry suppressHydrationWarning: their opacity
+          follows scroll, and a reload mid-page restores the scroll position
+          before hydration, so server (1) and client (0) can legitimately differ. */}
+
       {/* ================= layer 0: the work, rotating ================= */}
       <div className="pointer-events-none absolute inset-0">
         <HeroOrbit />
       </div>
 
       {/* ================= layer 1: drawn texture ================= */}
-      <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: fade }}>
+      <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: fade }} suppressHydrationWarning>
         <GridPatch cell={26} className="absolute -left-[6vw] top-[10%] h-[42vw] w-[32vw] text-ink/[0.13]" />
         <Halftone gap={13} dot={2.2} className="absolute right-[2vw] top-[58%] hidden h-[16vw] w-[12vw] text-accent/25 lg:block" />
       </motion.div>
 
       {/* ================= layer 2: paper ================= */}
-      <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: fade }}>
+      <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: fade }} suppressHydrationWarning>
         <CollageElement src="/collage/paper/blue-paper.png" width="22vw" className="-left-[5vw] top-[12%]"
           rotate={-7} parallax={0.35} px={px} py={py} from="left" delay={0.15} priority />
         <CollageElement src="/collage/paper/coral-paper-strip.png" width="18vw" className="right-[6vw] top-[6%]"
@@ -116,13 +118,13 @@ export function Hero() {
       </motion.div>
 
       {/* ================= layer 3: pinned work ================= */}
-      <motion.div className="pointer-events-none absolute inset-0 hidden lg:block" style={{ opacity: fade }}>
+      <motion.div className="pointer-events-none absolute inset-0 hidden lg:block" style={{ opacity: fade }} suppressHydrationWarning>
         {pinned[0] ? <Pin p={pinned[0]} className="left-[6vw] top-[16%] w-[15vw] -rotate-3" delay={0.55} px={px} py={py} /> : null}
         {pinned[1] ? <Pin p={pinned[1]} className="right-[7vw] bottom-[12%] w-[14vw] rotate-2" delay={0.68} px={px} py={py} /> : null}
       </motion.div>
 
       {/* ================= top rail ================= */}
-      <motion.div className="shell-wide relative z-40" style={{ opacity: fade }}>
+      <motion.div className="shell-wide relative z-40" style={{ opacity: fade }} suppressHydrationWarning>
         <div className="flex items-start justify-between gap-6">
           <motion.p className="t-label hidden whitespace-nowrap text-muted-ink sm:block" {...enter(0.05)}>portfolio &rsquo;26</motion.p>
           <motion.p className="t-label ml-auto flex items-center gap-2.5 whitespace-nowrap text-muted-ink" {...enter(0.1)}>
@@ -135,21 +137,22 @@ export function Hero() {
         </div>
       </motion.div>
 
-      {/* ================= layer 4/5: type + Bia ================= */}
-      <motion.div className="relative z-10 flex flex-1 items-center" style={{ y: lift, opacity: fade }}>
+      {/* ================= layer 4/5: type + portrait ================= */}
+      <motion.div className="relative z-10 flex flex-1 items-center" style={{ y: lift, opacity: fade }} suppressHydrationWarning>
         <div className="shell-wide relative w-full">
           <div className="relative mx-auto flex w-full max-w-[70rem] flex-col items-center">
             {/*
-              She is placed absolutely rather than in the flow, and that is the
-              whole composition. In flow, a portrait big enough to carry the
-              hero would push the statement, the paragraph and the buttons off
-              the bottom of the screen; behind them, she can run from just
-              under the wordmark all the way down past the copy, and the type
-              layers over her the way paper layers on paper.
+              The portrait is placed absolutely rather than in the flow, and
+              that is the whole composition. In flow, a figure big enough to
+              carry the hero would push the statement, the paragraph and the
+              buttons off the bottom of the screen; behind them, it can run
+              from just under the wordmark all the way down past the copy, and
+              the type layers over it the way paper layers on paper.
 
-              The crossing point is not arbitrary. Her face occupies the top
-              two-thirds of this crop, so every line of type below sits on the
-              hijab drape and shoulders instead — measured, not guessed.
+              The crossing point is not arbitrary: a full-length figure keeps
+              the face in the top fifth, so every line of type below crosses
+              the body instead. The placeholder card keeps its monogram in the
+              same band for the same reason.
             */}
             {/* The curved type, ahead of her in the DOM so she stands inside
                 the ring rather than on top of a badge. Two of them, turning
@@ -164,7 +167,7 @@ export function Hero() {
               opacity={0.19}
             />
             <CurvedTypeRing
-              text={`${me.platforms.join(" · ").toLowerCase()} · figma to cms · `.repeat(2)}
+              text={`ai apps · hybrid apps · web apps · crm · `.repeat(2)}
               size="clamp(17rem,32vw,28.5rem)"
               className="left-1/2 top-[clamp(6.5rem,15vh,10.5rem)] z-0 -translate-x-1/2"
               seconds={64}
@@ -177,27 +180,28 @@ export function Hero() {
                 0.49 wide to its height; this one is a flat 3:4, so holding the
                 old width would have lopped a third off her standing height and
                 left her floating inside the type rather than carrying it. */}
-            <PortraitCollage
-              crop="tall"
-              priority
+            {/* The AI guide's home: the same box the portrait card used. The
+                robot itself is a fixed layer (components/AiGuideBot) that
+                pins to this slot, between the two headline lines. */}
+            <AiGuideHeroSlot
               width="clamp(23rem,39vw,35rem)"
               className="left-1/2 top-24 z-0 -translate-x-1/2 lg:top-[clamp(6rem,14.5vh,10rem)]"
-              parallax={0.14}
-              px={px}
-              py={py}
-              delay={0.28}
-              z={0}
             />
 
             {/* The positioning rail, above the statement rather than below
-                it. Under the second line it fell across her hijab, where
+                it. Under the second line it fell across the figure, where
                 muted ink on a photograph is barely readable; up here it sits
                 on open paper and resolves the identity before the joke. */}
             <motion.p
               className="t-label relative z-10 mb-[clamp(0.6rem,1.6vh,1.1rem)] flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-muted-ink"
               {...enter(0.12)}
             >
-              <span className="whitespace-nowrap">{me.role}</span>
+              {me.roleParts.map((part, i) => (
+                <span key={part} className="flex items-center gap-x-2 whitespace-nowrap">
+                  {i > 0 ? <span aria-hidden="true" className="text-accent">&amp;</span> : null}
+                  {part}
+                </span>
+              ))}
               {me.platforms.map((platform) => (
                 <span key={platform} className="flex items-center gap-x-2 whitespace-nowrap">
                   <span aria-hidden="true" className="text-accent">&middot;</span>
@@ -216,28 +220,20 @@ export function Hero() {
               style={{ fontSize: "clamp(2.9rem,8.6vw,8.4rem)" }}
               {...enter(0.18)}
             >
-              I make websites
+              I build products
             </motion.h1>
 
-            {/* Her scrapbook company, pinned to the same absolute layer she
-                is on so nothing here opens a gap between the two lines of the
-                statement. The note points at her rather than at the type. */}
+            {/* Scrapbook company, pinned to the same absolute layer as the
+                robot so nothing here opens a gap between the two lines of the
+                statement. (The "that's me" note is gone: the hero figure is
+                now the AI guide, not a portrait.) */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
               <CollageElement src="/collage/objects/red-paper-ball.png" width="5.5vw"
                 className="left-[calc(50%-24vw)] top-[clamp(13rem,30vh,19rem)]" rotate={-12} parallax={0.7} px={px} py={py} delay={0.7} idle desktopOnly z={4} />
-              {/* The cut note, rather than set type — it is the same hand as
-                  the rest of the scrapbook and it points at her itself. */}
-              <Image
-                src="/separated_elements/sheet2/09_thats_me_note.png"
-                alt=""
-                width={173}
-                height={196}
-                sizes="9vw"
-                className="absolute left-[calc(50%+13vw)] top-[clamp(11rem,25vh,16rem)] hidden w-[clamp(5.5rem,7.5vw,7rem)] -rotate-3 lg:block"
-              />
             </div>
 
             <motion.p
+              id="hero-heading-2"
               className="relative z-10 mt-[clamp(13rem,31vh,21rem)] text-center font-medium leading-[0.84] tracking-[-0.055em] text-ink"
               style={{ fontSize: "clamp(2.9rem,8.6vw,8.4rem)" }}
               {...enter(0.42)}
@@ -261,24 +257,25 @@ export function Hero() {
               reads as damage rather than contrast. Laid over her hem, the card
               is also the most honest collage move available: paper on paper. */}
           <motion.p
-            className="t-body relative max-w-[36rem] -rotate-[0.6deg] bg-paper/95 px-7 py-5 text-pretty text-center text-muted-ink shadow-[0_22px_50px_-34px_rgba(16,16,16,0.6)] backdrop-blur-[2px]"
+            className="t-body relative max-w-[36rem] -rotate-[0.6deg] border border-[var(--line-paper)] bg-frame/92 px-7 py-5 text-pretty text-center text-muted-ink shadow-[0_22px_50px_-24px_var(--shade)] backdrop-blur-[2px]"
             style={{ opacity: copyOpacity, borderRadius: "16px 6px 15px 5px" }}
           >
-            I&rsquo;m {me.name}, a CMS developer who builds fast, responsive
-            WordPress, Shopify and Webflow sites. Figma to CMS, theme and
-            template customisation, and the integrations that make it all
-            actually work.
+            I&rsquo;m {me.name}, a full stack and AI developer building AI
+            powered apps, hybrid mobile apps for iOS and Android, custom web
+            apps and CRMs, from the first screen to a product that is live in
+            the stores.
           </motion.p>
           <motion.div
             className="pointer-events-auto flex flex-wrap items-center justify-center gap-3.5"
             style={{ opacity: fade }}
+            suppressHydrationWarning
             {...enter(1.1)}
           >
             <MagneticButton onClick={openEnquiry} size="lg">
               Let&rsquo;s talk
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </MagneticButton>
-            <MagneticButton as="a" href="#work" variant="outline" size="lg" className="bg-paper/75 backdrop-blur-[2px]">
+            <MagneticButton as="a" href="#work" variant="outline" size="lg" className="bg-frame backdrop-blur-[2px]">
               See the work
               <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
             </MagneticButton>
@@ -287,7 +284,7 @@ export function Hero() {
       </div>
 
       {/* ================= bottom rail ================= */}
-      <motion.div className="shell-wide relative z-40 mt-4" style={{ opacity: fade }}>
+      <motion.div className="shell-wide relative z-40 mt-4" style={{ opacity: fade }} suppressHydrationWarning>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
           <p className="note">some things I&rsquo;ve made ↘</p>
           <a href="#work" className="group t-label flex items-center gap-2.5 text-muted-ink transition-colors hover:text-ink">
@@ -322,7 +319,7 @@ function Pin({
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay }}
         style={{ x, y }}
       >
-        <div className="relative bg-paper p-1.5 shadow-[0_18px_40px_-24px_rgba(16,16,16,0.55)]">
+        <div className="relative border border-[var(--line-paper)] bg-frame p-1.5 shadow-[0_18px_40px_-24px_var(--shade)]">
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-soft">
             <Image src={p.desktopImage} alt="" fill quality={58} sizes="16vw" className="object-cover object-top" />
           </div>

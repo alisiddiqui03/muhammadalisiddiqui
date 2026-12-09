@@ -2,15 +2,15 @@
 
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, socialLinks } from "@/lib/site";
 import { useModals } from "@/components/forms/ModalProvider";
 import { ArrowUpRight } from "@/components/ui/Arrow";
+import { SocialIcon } from "@/components/ui/SocialIcon";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 
-const links = [
-  ...siteConfig.nav,
-  { label: "Contact", href: "#contact" },
-];
+/* `siteConfig.nav` already ends with Contact — appending it again listed it
+   twice and collided on the `#contact` key. */
+const links = siteConfig.nav;
 
 export function MobileMenu({
   open,
@@ -113,12 +113,28 @@ export function MobileMenu({
             className="px-[var(--gutter)] pb-12"
           >
             <div className="rule rule-ink mb-7" />
-            <a
-              href={siteConfig.social.linkedin}
-              className="t-label inline-block text-muted"
-            >
-              LinkedIn
-            </a>
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              {socialLinks.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="t-label inline-flex items-center gap-2 text-muted"
+                >
+                  <SocialIcon name={l.key} className="h-3.5 w-3.5" />
+                  {l.label}
+                </a>
+              ))}
+              <a href={`mailto:${siteConfig.email}`} className="t-label inline-flex items-center gap-2 text-muted">
+                <SocialIcon name="email" className="h-3.5 w-3.5" />
+                Email
+              </a>
+              <a href={siteConfig.phone.href} className="t-label inline-flex items-center gap-2 text-muted">
+                <SocialIcon name="phone" className="h-3.5 w-3.5" />
+                Call
+              </a>
+            </div>
           </motion.div>
         </motion.div>
       ) : null}

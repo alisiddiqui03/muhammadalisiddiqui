@@ -107,7 +107,7 @@ export function EnquiryModal({
             </h2>
             <p className="t-body measure mt-7 text-muted">
               Three short steps. It comes straight to me, and I write back
-              myself — no sales sequence afterwards.
+              myself. No sales sequence afterwards.
             </p>
           </div>
 
@@ -335,7 +335,7 @@ export function EnquiryModal({
               <h3 className="t-display mt-6 text-paper">
                 {state.status === "sent" ? (
                   <>
-                    Thanks — <span className="serif-i">got it.</span>
+                    Thanks, <span className="serif-i">got it.</span>
                   </>
                 ) : (
                   <>
@@ -345,7 +345,7 @@ export function EnquiryModal({
               </h3>
               <p className="t-body-lg measure mt-7 text-muted">
                 {state.status === "sent"
-                  ? `Thanks — I'll take a look and get back to you. ${siteConfig.responseNote}`
+                  ? `Thanks! I'll take a look and get back to you. ${siteConfig.responseNote}`
                   : state.message}
               </p>
 
