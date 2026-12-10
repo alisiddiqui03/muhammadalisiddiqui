@@ -3,6 +3,7 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ModalProvider } from "@/components/forms/ModalProvider";
 import { AiGuideProvider } from "@/context/AiGuideContext";
 import { AiGuideBot } from "@/components/AiGuideBot";
+import { AlixChatDrawer } from "@/components/AlixChatDrawer";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -75,6 +76,7 @@ export default function Home() {
 
         {/* The robot companion: sits in the hero, then parks in the margin. */}
         <AiGuideBot />
+        <AlixChatDrawer />
         </AiGuideProvider>
       </ModalProvider>
     </CursorProvider>

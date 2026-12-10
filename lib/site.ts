@@ -61,6 +61,14 @@ export const siteConfig = {
   responseNote: "I'll try my best to get back to you!",
   availability: "available for hire",
 
+  /* Alix's live status line (chat header and speech bubble). Edit freely:
+     it is Ali's own statement of current workload. The second line replaces
+     it for the rest of the session once a visitor books a call. */
+  alixStatus: {
+    open: "Building 2 client apps · Next slot available",
+    booked: "Consultation requested",
+  },
+
   location: "Italy",
 
   /** Profiles. `null` hides a link; every one here was supplied by him. */

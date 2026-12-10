@@ -191,7 +191,21 @@ type GuideApi = {
   /** The hero's slot element: the bot measures it to sit in the hero. */
   heroSlot: HTMLElement | null;
   registerHeroSlot: (el: HTMLElement | null) => void;
+  /** The two way chat drawer. */
+  chatOpen: boolean;
+  /** Open the drawer, optionally starting a flow (book, estimate, best work). */
+  openChat: (start?: ChatStart) => void;
+  closeChat: () => void;
+  /** A start request the drawer consumes once (id changes per request). */
+  chatStart: (ChatStart & { id: number }) | null;
+  /** A call was booked this session: the status line says so. */
+  consultationBooked: boolean;
+  markBooked: () => void;
 };
+
+export type ChatStart = { intent?: "book" | "estimate" | "best-work"; text?: string };
+
+const BOOKED_KEY = "alix:booked";
 
 const Ctx = createContext<GuideApi | null>(null);
 
@@ -232,6 +246,30 @@ export function AiGuideProvider({ children }: { children: React.ReactNode }) {
 
   const registerHeroSlot = useCallback((el: HTMLElement | null) => setHeroSlot(el), []);
 
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatStart, setChatStart] = useState<GuideApi["chatStart"]>(null);
+  const startId = useRef(0);
+  const openChat = useCallback((start?: ChatStart) => {
+    if (start) setChatStart({ ...start, id: ++startId.current });
+    setChatOpen(true);
+  }, []);
+  const closeChat = useCallback(() => setChatOpen(false), []);
+  const [consultationBooked, setBooked] = useState(() => {
+    try {
+      return typeof window !== "undefined" && window.sessionStorage.getItem(BOOKED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const markBooked = useCallback(() => {
+    setBooked(true);
+    try {
+      window.sessionStorage.setItem(BOOKED_KEY, "1");
+    } catch {
+      /* storage unavailable: lasts until reload */
+    }
+  }, []);
+
   useEffect(() => clearTimers, [clearTimers]);
 
   const api = useMemo<GuideApi>(
@@ -245,8 +283,29 @@ export function AiGuideProvider({ children }: { children: React.ReactNode }) {
       leaveProjects,
       heroSlot,
       registerHeroSlot,
+      chatOpen,
+      openChat,
+      closeChat,
+      chatStart,
+      consultationBooked,
+      markBooked,
     }),
-    [activeSection, processStep, setProcessStep, projectFocus, hoverProject, leaveProjects, heroSlot, registerHeroSlot],
+    [
+      activeSection,
+      processStep,
+      setProcessStep,
+      projectFocus,
+      hoverProject,
+      leaveProjects,
+      heroSlot,
+      registerHeroSlot,
+      chatOpen,
+      openChat,
+      closeChat,
+      chatStart,
+      consultationBooked,
+      markBooked,
+    ],
   );
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

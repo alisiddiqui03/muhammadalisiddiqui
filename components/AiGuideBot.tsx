@@ -11,6 +11,7 @@ import {
   type GuideLine,
 } from "@/context/AiGuideContext";
 import { useModals } from "@/components/forms/ModalProvider";
+import { siteConfig } from "@/lib/site";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { cx } from "@/lib/utils";
 
@@ -72,7 +73,7 @@ const PREFERRED_VOICES = [
   "Alex",
 ];
 
-function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+export function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   for (const name of PREFERRED_VOICES) {
     const v = voices.find((x) => x.name.includes(name) && x.lang.startsWith("en"));
     if (v) return v;
@@ -86,7 +87,7 @@ function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null 
 }
 
 /** What the synthesiser reads: arrows and symbols out, "&" spoken. */
-function speakable(text: string): string {
+export function speakable(text: string): string {
   return text
     .replace(/[↓↑↗→←]/g, "")
     .replace(/UI\/UX/g, "U I and U X")
@@ -137,7 +138,8 @@ export function AiGuideBot() {
 }
 
 function GuideBot() {
-  const { activeSection, setActiveSection, processStep, setProcessStep, projectFocus, heroSlot } = useAiGuide();
+  const { activeSection, setActiveSection, processStep, setProcessStep, projectFocus, heroSlot, chatOpen, openChat, consultationBooked } =
+    useAiGuide();
   const { open: modalOpen } = useModals();
   const reduce = useSafeReducedMotion();
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
@@ -166,7 +168,8 @@ function GuideBot() {
   const line: GuideLine = currentLine(activeSection, processStep, projectFocus);
   const typedCount = !awake ? 0 : reduce ? line.text.length : typed.id === line.id ? typed.n : 0;
   const typing = awake && typedCount < line.text.length;
-  const hidden = modalOpen !== null;
+  /* The chat drawer takes the bot's corner: hide it (and its voice) meanwhile. */
+  const hidden = modalOpen !== null || chatOpen;
 
   /* Phones: the bubble folds away while the reader scrolls and a few
      seconds after each line finishes, so it never sits on paragraphs or
@@ -481,6 +484,12 @@ function GuideBot() {
       setCollapsedFor(null);
       return;
     }
+    /* Floating (docked) robot: a tap opens the two way chat. In the hero
+       it keeps its original job of switching the voice on. */
+    if (mode === "dock") {
+      openChat();
+      return;
+    }
     if (supported && muted) setMuted(false);
   };
 
@@ -546,6 +555,9 @@ function GuideBot() {
       align={mode === "hero" ? "center" : "bottom"}
       width={bubbleW}
       onChip={go}
+      onAsk={() => openChat()}
+      status={consultationBooked ? siteConfig.alixStatus.booked : siteConfig.alixStatus.open}
+      booked={consultationBooked}
       footer={pill}
       compact={isMobile}
     />
@@ -711,6 +723,9 @@ function SpeechBubble({
   align,
   width,
   onChip,
+  onAsk,
+  status,
+  booked,
   footer,
   compact,
 }: {
@@ -724,6 +739,9 @@ function SpeechBubble({
   align: "center" | "bottom";
   width: number;
   onChip: (target: string) => void;
+  onAsk: () => void;
+  status: string;
+  booked: boolean;
   footer: React.ReactNode;
   compact: boolean;
 }) {
@@ -771,6 +789,15 @@ function SpeechBubble({
         </span>
         <MiniEq active={speaking || typing} />
       </div>
+      {awake ? (
+        <p className="-mt-0.5 mb-1.5 flex items-center gap-1.5 text-[0.68rem] text-muted-ink">
+          <span aria-hidden="true" className="relative flex h-1.5 w-1.5 shrink-0">
+            {!booked ? <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" /> : null}
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          </span>
+          {booked ? `\u2705 ${status}` : status}
+        </p>
+      ) : null}
 
       <p className="sr-only" aria-live="polite">
         {awake ? line.text : ""}
@@ -792,6 +819,15 @@ function SpeechBubble({
       </p>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+        {awake ? (
+          <button
+            type="button"
+            onClick={onAsk}
+            className="t-label relative rounded-full bg-ink px-2.5 py-1.5 text-[0.58rem] text-paper shadow-[0_6px_16px_-8px_var(--shade)] transition-transform duration-300 before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] hover:-translate-y-px"
+          >
+            Ask Alix / Book Call <span aria-hidden="true">{"\u2728"}</span>
+          </button>
+        ) : null}
         {awake
           ? line.chips.map((c) => (
               <button
