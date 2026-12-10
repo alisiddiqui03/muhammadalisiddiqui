@@ -38,7 +38,7 @@ const HERO_H_MOBILE = 150;
 const DOCK_H_DESKTOP = 92;
 const DOCK_H_MOBILE = 70;
 const MOBILE_BP = 768;
-const BUBBLE_MAX = 270;
+const BUBBLE_MAX = 275;
 const SLEEP_MS = 1000;
 /** Phones: how long a finished line stays open before folding away. */
 const MOBILE_HOLD_MS = 4200;
@@ -349,14 +349,14 @@ function GuideBot() {
       if (now - lastSample > 260) {
         lastSample = now;
         /* Bubble width: up to 270px, never past the left edge. */
-        const next = Math.max(180, Math.min(BUBBLE_MAX, Math.floor(tx - 26)));
+        const next = Math.max(200, Math.min(mobile ? 255 : BUBBLE_MAX, Math.floor(tx - 26)));
         setBubbleW((prev) => (Math.abs(prev - next) > 2 ? next : prev));
         setOnDark(isDarkAt(tx + tw / 2, ty + th / 2, rootRef.current));
 
         if (modeRef.current === "dock" && !mobile && !reduce && now - lastRail > 520) {
           lastRail = now;
           const bh = bubbleHeight(rootRef.current);
-          const bw = Math.max(180, Math.min(BUBBLE_MAX, Math.floor(tx - 26)));
+          const bw = Math.max(200, Math.min(BUBBLE_MAX, Math.floor(tx - 26)));
           const ys = dockRails(vh, th, bh, false);
           const scores = ys.map((ry) => textUnder(tx - 14 - bw, ry + th - bh, bw + 14 + tw, bh, rootRef.current));
           if (rail.current >= ys.length) rail.current = 0;
@@ -532,7 +532,6 @@ function GuideBot() {
 
   const pill = (
     <ControlPill
-      compact={isMobile}
       supported={supported}
       muted={muted}
       paused={paused}
@@ -559,7 +558,6 @@ function GuideBot() {
       status={consultationBooked ? siteConfig.alixStatus.booked : siteConfig.alixStatus.open}
       booked={consultationBooked}
       footer={pill}
-      compact={isMobile}
     />
   );
 
@@ -727,7 +725,6 @@ function SpeechBubble({
   status,
   booked,
   footer,
-  compact,
 }: {
   line: GuideLine;
   awake: boolean;
@@ -743,12 +740,11 @@ function SpeechBubble({
   status: string;
   booked: boolean;
   footer: React.ReactNode;
-  compact: boolean;
 }) {
   /* Always to the LEFT of the robot (or the foot of a phone screen in the
      hero), so it never runs off screen or sits on the hero headline. */
   const place = fixedBottom
-    ? "pointer-events-auto relative w-full max-w-[22rem]"
+    ? "pointer-events-auto relative w-full max-w-[min(20rem,calc(100vw-24px))]"
     : cx("absolute right-[calc(100%+0.9rem)]", align === "center" ? "top-1/2 -translate-y-1/2" : "bottom-0");
 
   return (
@@ -756,11 +752,10 @@ function SpeechBubble({
       role="status"
       className={cx(
         place,
-        "z-10 border bg-[var(--bubble-bg)] px-4 pb-3 pt-3 text-ink backdrop-blur-md shadow-[0_18px_40px_var(--shade)]",
+        "z-10 rounded-2xl border bg-[var(--bubble-bg)] p-3.5 text-ink backdrop-blur-md shadow-[0_18px_40px_var(--shade)]",
         onDark ? "border-ink/20" : "border-ink/15",
       )}
       style={{
-        borderRadius: "18px 6px 18px 6px",
         width: fixedBottom ? undefined : width,
         maxWidth: fixedBottom ? undefined : "calc(100vw - 96px)",
       }}
@@ -769,33 +764,34 @@ function SpeechBubble({
       exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.22 } }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="mb-1.5 flex items-center gap-2">
+      <div className="flex items-center gap-2">
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full"
+          className="h-1.5 w-1.5 shrink-0 rounded-full"
           style={{
             background: awake ? `linear-gradient(135deg, ${AI.cyan}, ${AI.violet})` : AI.violet,
             opacity: awake ? 1 : 0.5,
           }}
         />
-        <span className="t-label text-[0.58rem] text-muted-ink">
+        <span className="t-label min-w-0 truncate whitespace-nowrap text-[0.58rem] text-muted-ink">
           {awake ? (
             <>
-              <span className="text-ink">{GUIDE_NAME}</span> · AI Companion
+              <span className="text-ink">{GUIDE_NAME}</span> · AI Guide
             </>
           ) : (
             `${GUIDE_NAME} is waking up`
           )}
         </span>
         <MiniEq active={speaking || typing} />
+        <div className="ml-auto shrink-0">{footer}</div>
       </div>
       {awake ? (
-        <p className="-mt-0.5 mb-1.5 flex items-center gap-1.5 text-[0.68rem] text-muted-ink">
+        <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[10.5px] text-muted-ink">
           <span aria-hidden="true" className="relative flex h-1.5 w-1.5 shrink-0">
             {!booked ? <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" /> : null}
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </span>
-          {booked ? `\u2705 ${status}` : status}
+          <span className="truncate">{booked ? `\u2705 ${status}` : status}</span>
         </p>
       ) : null}
 
@@ -805,8 +801,7 @@ function SpeechBubble({
       <p
         aria-hidden="true"
         className={cx(
-          "min-h-[2.6em] leading-snug tracking-[-0.012em] text-ink",
-          compact ? "text-[0.86rem]" : "text-[0.92rem]",
+          "mt-1.5 min-h-[2.5em] text-[12.5px] leading-snug tracking-[-0.01em] text-ink",
         )}
       >
         {awake ? line.text.slice(0, typedCount) : <span className="text-muted-ink">zZz…</span>}
@@ -818,30 +813,32 @@ function SpeechBubble({
         ) : null}
       </p>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        {awake ? (
+      {awake ? (
+        <div className="mt-2.5 flex items-center gap-1.5">
           <button
             type="button"
             onClick={onAsk}
-            className="t-label relative rounded-full bg-ink px-2.5 py-1.5 text-[0.58rem] text-paper shadow-[0_6px_16px_-8px_var(--shade)] transition-transform duration-300 before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] hover:-translate-y-px"
+            className="relative whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[11px] font-medium text-paper shadow-[0_6px_16px_-8px_var(--shade)] transition-transform duration-300 before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] hover:-translate-y-px"
           >
             Ask Alix / Book Call <span aria-hidden="true">{"\u2728"}</span>
           </button>
-        ) : null}
-        {awake
-          ? line.chips.map((c) => (
+          {/* One secondary jump at most: "Let's talk" is covered by the
+              primary button, so only a different destination earns a chip. */}
+          {line.chips
+            .filter((c) => c.target !== "#contact")
+            .slice(0, 1)
+            .map((c) => (
               <button
                 key={c.label}
                 type="button"
                 onClick={() => onChip(c.target)}
-                className="t-label relative rounded-full border border-ink/15 bg-[var(--chip-bg)] px-2.5 py-1.5 text-[0.58rem] text-ink before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] transition-colors duration-300 hover:border-accent hover:text-[var(--chip-hover)]"
+                className="relative whitespace-nowrap rounded-full border border-ink/15 bg-[var(--chip-bg)] px-3 py-1.5 text-[11px] text-ink transition-colors duration-300 before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] hover:border-accent hover:text-[var(--chip-hover)]"
               >
                 {c.label}
               </button>
-            ))
-          : null}
-        <div className="ml-auto">{footer}</div>
-      </div>
+            ))}
+        </div>
+      ) : null}
     </motion.div>
   );
 }
@@ -865,7 +862,6 @@ function MiniEq({ active }: { active: boolean }) {
 /* ============================================================ CONTROL PILL */
 
 function ControlPill({
-  compact,
   supported,
   muted,
   paused,
@@ -873,7 +869,6 @@ function ControlPill({
   onPause,
   onMinimize,
 }: {
-  compact: boolean;
   supported: boolean;
   muted: boolean;
   paused: boolean;
@@ -882,10 +877,10 @@ function ControlPill({
   onMinimize: () => void;
 }) {
   const btn =
-    "relative flex h-7 w-7 items-center justify-center rounded-full text-paper/80 before:absolute before:-inset-2 before:content-[''] transition-colors duration-200 hover:bg-paper/15 hover:text-paper";
+    "relative flex h-6 w-6 items-center justify-center rounded-full text-paper/80 before:absolute before:-inset-2 before:content-[''] transition-colors duration-200 hover:bg-paper/15 hover:text-paper";
   return (
     <div className="flex flex-row-reverse items-center gap-1.5">
-      <div className="flex items-center gap-0.5 rounded-full bg-ink px-1 py-1 shadow-[0_10px_24px_-10px_var(--shade)]">
+      <div className="flex h-7 items-center gap-0.5 rounded-full bg-ink px-0.5 shadow-[0_10px_24px_-10px_var(--shade)]">
         {supported ? (
           <button type="button" onClick={onMute} aria-label={muted ? "Unmute voice" : "Mute voice"} className={btn}>
             {muted ? <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-accent/40" /> : null}
@@ -899,9 +894,6 @@ function ControlPill({
           <MinimizeIcon />
         </button>
       </div>
-      {supported && muted && !compact ? (
-        <span className="note whitespace-nowrap text-[0.74rem]">tap to unmute voice</span>
-      ) : null}
     </div>
   );
 }

@@ -133,7 +133,7 @@ function next(draft: BookingDraft, state: ChatState, now: Date, lead?: string): 
       ? "Great day. Which time window suits you?"
       : s.window
         ? "Got the time window. Which day works best?"
-        : "Pick a day and a time window below (Italy time, with Pakistan time shown too), or just type something like “tomorrow afternoon”.";
+        : "Pick a day and a time window below (Italy time, with UTC shown too), or just type something like “tomorrow afternoon”.";
     return ask("slot", reply, { slotPicker: slotPicker(draft.slot, now) });
   }
   return {
@@ -304,7 +304,7 @@ export function answer(req: AlixRequest): AlixResponse {
     return r("Pricing depends on scope, so Ali gives a firm quote after a short call. I can estimate your project's timeline right now, or book that call for you.");
   }
   if (/\b(where|location|based|country|timezone|time zone|remote)\b/.test(t)) {
-    return r(`Ali is based in ${FACTS.location} and works ${FACTS.working.toLowerCase()} with clients anywhere. Calls are scheduled in Italy time, with Pakistan time shown too.`);
+    return r(`Ali is based in ${FACTS.location} and works ${FACTS.working.toLowerCase()} with clients anywhere. Calls are scheduled in Italy time (CET), with UTC shown too.`);
   }
   if (/\b(contact|email|phone|whatsapp|reach|number)\b/.test(t)) {
     return r(`You can email Ali at ${FACTS.email}, call or WhatsApp ${FACTS.phone}, or let me book a call for you right here.`);

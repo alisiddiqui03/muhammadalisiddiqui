@@ -605,7 +605,7 @@ function SlotPicker({
           </button>
         ))}
       </div>
-      <p className="t-label mt-3.5 text-[0.55rem] text-white/45">Time (Italy · Pakistan)</p>
+      <p className="t-label mt-3.5 text-[0.55rem] text-white/45">Time (Italy · UTC)</p>
       <div className="mt-2 flex flex-col gap-1.5">
         {picker.windows.map((w) => (
           <button

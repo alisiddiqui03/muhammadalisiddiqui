@@ -39,7 +39,12 @@ const monoLabel = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
-const title = `${siteConfig.name} | ${siteConfig.tagline}`;
+/* The browser tab and share title. The person's full name stays in the
+   description, structured data and on the page itself. */
+/* "Full Stack" without a hyphen: the site's no dash rule covers the tab too. */
+const title = "Ali Siddiqui · Full Stack & AI Product Developer";
+const description =
+  "M Ali Siddiqui builds AI powered products: hybrid iOS and Android apps, custom web apps, CRMs and SaaS, from idea to a live launch.";
 
 export const metadata: Metadata = {
   /* Resolves the share image's absolute URL. Uses the configured domain when
@@ -55,9 +60,9 @@ export const metadata: Metadata = {
   ),
   title: {
     default: title,
-    template: `%s | ${siteConfig.name}`,
+    template: `%s | ${title}`,
   },
-  description: siteConfig.description,
+  description,
   alternates: { canonical: "/" },
   /* His previous site's keywords, plus the stacks his projects are built on. */
   keywords: [
@@ -81,9 +86,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     ...(siteUrl ? { url: siteUrl } : {}),
-    siteName: siteConfig.name,
+    siteName: title,
     title,
-    description: siteConfig.description,
+    description,
     locale: "en_US",
     /* Declared at the file's real size (the previous entry claimed
        888×1184 for a 1000×1000 image). */
@@ -92,20 +97,18 @@ export const metadata: Metadata = {
         url: shareImage.src,
         width: shareImage.width,
         height: shareImage.height,
-        alt: `${siteConfig.name} | ${siteConfig.tagline}`,
+        alt: `${title} | ${siteConfig.name}, ${siteConfig.tagline}`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title,
-    description: siteConfig.description,
+    description,
     images: [shareImage.src],
   },
-  icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/favicon.svg" }],
-  },
+  /* Icons come from the file conventions: app/icon.svg (tabs) and
+     app/apple-icon.tsx (iOS), which Next links automatically. */
   robots: { index: true, follow: true },
 };
 

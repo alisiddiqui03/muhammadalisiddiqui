@@ -49,58 +49,58 @@ export type GuideLine = {
   chips: GuideChip[];
 };
 
-const WORK: GuideChip = { label: "Explore Work ↓", target: "#work" };
-const WORK_UP: GuideChip = { label: "Explore Work ↑", target: "#work" };
-const STACK: GuideChip = { label: "Tech Stack", target: "#skills" };
+const WORK: GuideChip = { label: "Work ↓", target: "#work" };
+const WORK_UP: GuideChip = { label: "Work ↑", target: "#work" };
+const STACK: GuideChip = { label: "Skills ↓", target: "#skills" };
 const TALK: GuideChip = { label: "Let's Talk ↗", target: "#contact" };
 
 export const SECTION_LINES: Record<GuideSection, GuideLine> = {
   hero: {
     id: "hero",
-    text: `Hi, I'm ${GUIDE_NAME}, Ali's AI companion! He builds AI powered apps, mobile products and custom web platforms, so scroll down to explore!`,
+    text: `Hi, I'm ${GUIDE_NAME}! Ask about Ali's work, estimate a project, or book a call.`,
     pose: "wave",
     chips: [WORK, TALK],
   },
   work: {
     id: "work",
-    text: "Hover or tap any project to preview it, and I'll break down the tech and features Ali built!",
+    text: "Hover or tap any project and I'll break down what Ali built.",
     pose: "beckon",
     chips: [STACK, TALK],
   },
   about: {
     id: "about",
-    text: "Ali is a Full Stack & AI Developer who turns complex ideas into fast, scalable, production ready products.",
+    text: "Ali is a Full Stack & AI Developer shipping fast, production ready products.",
     pose: "think",
     chips: [STACK, TALK],
   },
   experience: {
     id: "experience",
-    text: "From mobile apps to AI automation and enterprise CRMs, here's Ali's hands on engineering track record.",
+    text: "Mobile apps, AI automation and CRMs: Ali's hands on track record.",
     pose: "present",
     chips: [STACK, TALK],
   },
   skills: {
     id: "skills",
-    text: "Flutter, Next.js, AI integrations and full stack commerce, engineered for speed and real world impact.",
+    text: "Flutter, Next.js, AI integrations and commerce, built for real world impact.",
     pose: "badge",
     chips: [WORK_UP, TALK],
   },
   /* The Process section speaks per step; this is its entry line (step 01). */
   process: {
     id: "process:0",
-    text: "Every great product starts with clarity: Ali maps out your goals and scope before writing a single line of code.",
+    text: "It starts with clarity: your goals and scope, mapped before any code.",
     pose: "present",
     chips: [TALK],
   },
   faq: {
     id: "faq",
-    text: "Got questions about the stack, the process or how Ali works? The answers are right here!",
+    text: "Questions about the stack or the process? The answers are right here.",
     pose: "point",
     chips: [TALK],
   },
   contact: {
     id: "contact",
-    text: "Ready to bring your idea to life? Click 'Start a project' or message Ali directly!",
+    text: "Ready to start? Tap 'Start a project' or message Ali directly.",
     pose: "point",
     chips: [WORK_UP],
   },
@@ -111,25 +111,25 @@ export const PROCESS_LINES: GuideLine[] = [
   SECTION_LINES.process,
   {
     id: "process:1",
-    text: "Next comes architecture: wireframes, user flows and smart technical planning.",
+    text: "Next, architecture: wireframes, user flows and technical planning.",
     pose: "think",
     chips: [TALK],
   },
   {
     id: "process:2",
-    text: "Custom UI/UX crafted from scratch: clean layouts, real content, zero generic templates.",
+    text: "Custom UI crafted from scratch: real content, no generic templates.",
     pose: "point",
     chips: [TALK],
   },
   {
     id: "process:3",
-    text: "Full stack engineering in action: clean frontend, solid backend and seamless AI integrations.",
+    text: "The build: clean frontend, solid backend and seamless AI integrations.",
     pose: "badge",
     chips: [TALK],
   },
   {
     id: "process:4",
-    text: "Tested, deployed and handed over cleanly, so you can run your product with confidence.",
+    text: "Tested, deployed and handed over, ready to run with confidence.",
     pose: "wave",
     chips: [TALK],
   },
@@ -169,7 +169,9 @@ export function pitchFor(p: PortfolioProject): GuideLine {
     ? `${p.name}: ${summary.charAt(0).toLowerCase()}${summary.slice(1)}.`
     : `${p.name}${p.category ? `, ${p.category.toLowerCase()}` : ""}.`;
   const tech = p.tech?.filter(Boolean) ?? [];
-  const second = tech.length ? `Built with ${listJoin(tech.slice(0, 3))}.` : whereItLives(p);
+  /* Keep the bubble to about two lines: a long summary stands alone. */
+  const short = lead.split(/\s+/).length <= 12;
+  const second = !short ? null : tech.length ? `Built with ${listJoin(tech.slice(0, 3))}.` : whereItLives(p);
   return {
     id: `project:${p.slug}`,
     text: second ? `${lead} ${second}` : lead,

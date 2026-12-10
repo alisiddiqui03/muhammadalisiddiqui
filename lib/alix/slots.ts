@@ -2,8 +2,8 @@ import type { DayOption, Slot, TimeWindow, WindowOption } from "./types";
 
 /* ==========================================================================
    Meeting slots. Ali is in Italy, so every day and window is defined in
-   Europe/Rome time and converted from there (DST handled by Intl). Pakistan
-   time is shown beside it because much of his client base reads PKT.
+   Europe/Rome time and converted from there (DST handled by Intl). UTC is
+   shown beside it as the global reference for visitors anywhere.
    Labels avoid dash characters, per the site's house style.
    ========================================================================== */
 
@@ -73,12 +73,20 @@ function clock(date: Date, tz: string): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
 }
 
-/** "14:00 to 17:00 CET · 18:00 to 21:00 PKT" for a window on a day. */
+/** Italy's zone name on that date: "CET" in winter, "CEST" in summer. */
+function romeZone(date: Date): string {
+  const part = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, timeZoneName: "short" })
+    .formatToParts(date)
+    .find((p) => p.type === "timeZoneName")?.value;
+  return part === "CEST" || part === "GMT+2" ? "CEST" : "CET";
+}
+
+/** "14:00 to 17:00 CET · 13:00 to 16:00 UTC" for a window on a day. */
 export function windowDetail(day: string, w: TimeWindow): string {
   const { start, end } = WINDOWS[w];
   const a = romeToUtc(day, start);
   const b = romeToUtc(day, end);
-  return `${clock(a, TZ)} to ${clock(b, TZ)} Italy · ${clock(a, "Asia/Karachi")} to ${clock(b, "Asia/Karachi")} PKT`;
+  return `${clock(a, TZ)} to ${clock(b, TZ)} ${romeZone(a)} · ${clock(a, "UTC")} to ${clock(b, "UTC")} UTC`;
 }
 
 export function windowOptions(day?: string): WindowOption[] {
