@@ -12,7 +12,6 @@ import {
 } from "@/context/AiGuideContext";
 import { useModals } from "@/components/forms/ModalProvider";
 import { siteConfig } from "@/lib/site";
-import { BrandMark } from "@/components/ui/BrandMark";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { cx } from "@/lib/utils";
 
@@ -516,8 +515,8 @@ function GuideBot() {
               className="absolute -inset-1 rounded-full opacity-70 blur-md"
               style={{ background: `conic-gradient(${AI.cyan}, ${AI.blue}, ${AI.violet}, ${AI.magenta}, ${AI.cyan})` }}
             />
-            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#0b0d10]" />
-            <BrandMark className="relative h-11 w-11" />
+            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-frame" />
+            <AlixHead className="relative h-9 w-9" />
             <span className="t-label pointer-events-none absolute -top-9 right-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[0.6rem] text-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100">
               {GUIDE_NAME} · AI Guide
             </span>
@@ -973,6 +972,31 @@ function MinimizeIcon() {
 }
 
 /* =================================================================== ROBOT */
+
+/**
+ * Alix's head on its own: the face of every floating trigger (the minimised
+ * badge, the subpage launcher, the chat avatar). The brand emblem is for the
+ * header and favicon; the robot is the character.
+ */
+export function AlixHead({ className = "h-9 w-9" }: { className?: string }) {
+  const id = useSvgId("aigm");
+  return (
+    <svg viewBox="40 8 140 128" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}visor`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#232a3d" />
+          <stop offset="1" stopColor="#0b0e15" />
+        </linearGradient>
+      </defs>
+      <line x1="110" y1="38" x2="110" y2="20" stroke="#cfc9bd" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="110" cy="15" r="6.5" fill="#f34e32" />
+      <rect x="50" y="36" width="120" height="96" rx="36" fill="#ffffff" stroke="#d8d2c6" strokeWidth="2" />
+      <rect x="62" y="54" width="96" height="56" rx="25" fill={`url(#${id}visor)`} />
+      <ellipse cx="92" cy="82" rx="6.5" ry="8" fill="#5fe6ff" />
+      <ellipse cx="128" cy="82" rx="6.5" ry="8" fill="#5fe6ff" />
+    </svg>
+  );
+}
 
 function useSvgId(prefix: string) {
   return `${prefix}${useId().replace(/[^a-zA-Z0-9]/g, "")}`;

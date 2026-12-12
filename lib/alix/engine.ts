@@ -39,9 +39,27 @@ export function routeFor(req: AlixRequest): Route {
   if (req.intent === "estimate" || req.state.awaitingBrief) return "estimate";
   if (req.intent === "best-work") return "qa";
   if (looksLikeJd(t)) return "qa";
+  /* "Yes" right after Alix offered a call starts the booking flow. */
+  if (req.state.offeredCall && YES_RE.test(t)) return "booking";
+  /* A short "I want an online store" is a request for advice, not a brief to
+     estimate: only a described product (features, users) gets a scope card. */
+  if (ADVICE_RE.test(t) && !looksDescribed(t)) return "qa";
   if (BOOK_RE.test(t) && !THING_RE.test(t)) return "booking";
   if (BUILD_RE.test(t) && THING_RE.test(t) && t.length > 18 && !/\?$/.test(t)) return "estimate";
   return "qa";
+}
+
+const YES_RE = /^\s*(yes|yeah|yep|yup|sure|ok(ay)?|please|let'?s do it|let'?s go|book it|sounds good|go ahead|definitely|absolutely)\b/i;
+
+/** General advisory questions: how to build, which stack, how to add AI. */
+const ADVICE_RE =
+  /\b(how (do|can|should|would) (i|we|you|one)|what('?s| is| are) (the )?(best|right|ideal|recommended)|which (stack|tech|technology|platform|framework|language|tools?)|should (i|we) (use|build|choose|go with|pick)|i (want|need|plan|would like) to (launch|start|build|create|make|add|open|sell)|we (want|need|plan) to (launch|start|build|create|make|add|open|sell)|tips|advice|recommend|best (stack|tech|technology|platform|framework|language|way|approach|tools?)|(stack|tech|technology|platform|framework|language|tools?) (is|are|would be|should i use) (the )?best)\b/i;
+
+/** Enough product detail (features, roles, integrations) to estimate. */
+function looksDescribed(t: string): boolean {
+  const words = t.split(/\s+/).length;
+  const features = (t.match(/\b(with|users?|customers?|admin|payments?|booking|tracking|dashboard|login|roles?|notifications?|integrat\w*|features?)\b/gi) ?? []).length;
+  return words >= 14 && features >= 2;
 }
 
 /** A pasted job description: long, with hiring language. */
@@ -65,7 +83,7 @@ function slotPicker(picked: Partial<Slot> | undefined, now: Date) {
 
 function booking(req: AlixRequest, now: Date): AlixResponse {
   const text = req.message.trim();
-  const state = req.state;
+  const state = { ...req.state, offeredCall: false };
   const current = state.booking;
 
   if (current && CANCEL_RE.test(text) && !req.slot) {
@@ -274,7 +292,7 @@ function estimate(req: AlixRequest): AlixResponse {
     };
   }
   const card = buildScope(text);
-  return { reply: scopeReply(card), scope: card, state: { ...req.state, awaitingBrief: false, lastScope: card }, source: "rules" };
+  return { reply: scopeReply(card), scope: card, state: { ...req.state, awaitingBrief: false, lastScope: card, offeredCall: false }, source: "rules" };
 }
 
 /* ------------------------------------------------------------ answers */
@@ -287,7 +305,7 @@ function projectLine(p: KnownProject): string {
 
 export function answer(req: AlixRequest): AlixResponse {
   const t = req.message.trim().toLowerCase();
-  const state = { ...req.state, awaitingBrief: false };
+  const state = { ...req.state, awaitingBrief: false, offeredCall: false };
   const r = (reply: string, extra: Partial<AlixResponse> = {}): AlixResponse => ({ reply, state, source: "rules", ...extra });
 
   if (looksLikeJd(t) || /\b(job description|jd|fit check|am i a fit|is ali a fit|good fit)\b/.test(t)) {
@@ -296,9 +314,17 @@ export function answer(req: AlixRequest): AlixResponse {
     });
   }
 
-  if (req.intent === "best-work" || /\b(best|top|favou?rite|featured|show)\b.*\b(work|projects?|apps?)\b|\bportfolio\b/.test(t)) {
+  /* "Best work" means Ali's portfolio; "what's the best stack for an app" is advice. */
+  if (req.intent === "best-work" || (!ADVICE_RE.test(t) && /\b(best|top|favou?rite|featured|show)\b.*\b(work|projects?|apps?)\b|\bportfolio\b/.test(t))) {
     const list = BEST_WORK.slice(0, 4).map(projectLine).join("\n");
     return r(`Here's what Ali is proudest of:\n${list}\nWant me to estimate something similar for you?`, { actions: [WORK_ACTION] });
+  }
+
+  /* General tech questions get real advice first, then Ali's matching
+     experience, then a friendly offer of a call. Never a rejection. */
+  if (ADVICE_RE.test(t)) {
+    const advice = adviceFor(t);
+    if (advice) return r(advice, { state: { ...state, offeredCall: true }, actions: [BOOK_ACTION] });
   }
 
   /* Case studies (AtCare and Alix live only in the catalog). */
@@ -367,5 +393,42 @@ export function answer(req: AlixRequest): AlixResponse {
     return r("Anytime! Anything else? I can estimate a project or book a call with Ali.");
   }
 
-  return r("I can answer questions about Ali's work and skills, estimate a project, or book a call with him. Try asking about Quantiva HQ, Flutter or CRMs, or describe what you want to build.");
+  return r(
+    `Happy to help with that. Tell me a little more about what you're building (the platform, who it's for and the must have features) and I'll suggest an approach, or I can ${CALL_OFFER}`,
+    { state: { ...state, offeredCall: true }, actions: [BOOK_ACTION] },
+  );
+}
+
+const CALL_OFFER = "book you a quick discovery call with Ali so he can guide you personally. Want me to set that up?";
+const BOOK_ACTION = { label: "Book a discovery call", target: "#alix-book" };
+
+/**
+ * Practical, honest advice for common build questions: the approach first,
+ * then where Ali has shipped exactly that (facts from the catalog only),
+ * then an offer of a call. Prices never appear; scope and quote are for the call.
+ */
+function adviceFor(t: string): string | null {
+  const end = ` If you like, I can ${CALL_OFFER}`;
+  if (/\b(ai|chat ?bot|agent|automat\w*|llm|gpt|machine learning)\b/.test(t)) {
+    return `Start with one repetitive workflow, such as answering customer questions, qualifying leads or booking, and ground the AI on your own data. Keep decisions like prices and bookings in code and let the model handle language, then measure before expanding. That's exactly how Ali built Alix on this site and the AI trading signals in Quantiva HQ.${end}`;
+  }
+  if (/\b(crm|saas|dashboard|admin panel|portal|internal tool)\b/.test(t)) {
+    return `If your process fits a standard sales pipeline, an off the shelf CRM is fine; if your roles, workflow or integrations are unique, a custom build pays off. Start with the core records, user roles and one dashboard, then add automation. Ali builds custom CRMs and SaaS dashboards with Next.js, Node.js and PostgreSQL or MongoDB.${end}`;
+  }
+  if (/\b(deliver\w*|marketplace|booking|rental|on demand|uber|vendors?|riders?)\b/.test(t)) {
+    return `Plan it as roles first (customers, vendors or riders, admin), then the core loop: browse, book or order, pay, track. A cross platform app with a real time backend covers most cases, with Stripe or PayPal for payments. Ali shipped this pattern in TezTar, with customer, rider and shop roles and live map tracking.${end}`;
+  }
+  if (/\b(store|shop|ecommerce|e commerce|sell (online|products)|online business)\b/.test(t)) {
+    return `For a fast launch, Shopify or WooCommerce gets you products, checkout and payments quickly; WooCommerce if you want to fully own the store, and a custom Next.js build when you need a unique experience. Start with your catalog, payments and delivery options, then add marketing tools. Ali has shipped both kinds, from WooCommerce stores like ShoesZilla and Marhaba to the custom React storefront Trenndi.${end}`;
+  }
+  if (/\b(website|site|web ?apps?|landing page|web)\b/.test(t)) {
+    return `For a business or content site, WordPress gives you easy editing and fast setup; for a web app or a unique experience, a custom Next.js build is faster and more flexible. Either way, start with clear pages, mobile first design and SEO basics. Ali builds both, from WordPress sites like DF Detailing to custom React and Next.js platforms.${end}`;
+  }
+  if (/\b(app|apps|mobile|ios|android|flutter)\b/.test(t)) {
+    return `For most products, Flutter gives you iOS and Android from one codebase, with Firebase or a Node.js API behind it; fully native only pays off for heavy graphics or deep hardware features. Start with an MVP of the single core flow, then grow from real user feedback. Ali builds with Flutter and ships to both stores, like Quantiva HQ, live on Google Play and the App Store.${end}`;
+  }
+  if (/\b(stack|tech|technology|framework|language|tools?)\b/.test(t)) {
+    return `A reliable modern default is Next.js and TypeScript for the web, Flutter for mobile, and Node.js or Python with PostgreSQL behind them; the right pick depends on your platform, team and timeline. Ali works across exactly this stack in production.${end}`;
+  }
+  return null;
 }

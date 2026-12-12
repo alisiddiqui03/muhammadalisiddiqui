@@ -29,6 +29,7 @@ function sanitizeState(s: unknown): ChatState {
     awaitingBrief: Boolean(st.awaitingBrief),
     lastScope: st.lastScope && typeof st.lastScope === "object" ? st.lastScope : null,
     fitBrief: typeof st.fitBrief === "string" ? st.fitBrief.slice(0, 600) : null,
+    offeredCall: Boolean(st.offeredCall),
   };
 }
 

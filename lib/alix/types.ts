@@ -45,6 +45,8 @@ export type ChatState = {
   lastScope: ScopeCard | null;
   /** Set by a Fit / Brief Check: becomes the booking summary if no scope card exists. */
   fitBrief?: string | null;
+  /** The last reply offered a discovery call: a plain "yes" starts booking. */
+  offeredCall?: boolean;
 };
 
 export const EMPTY_STATE: ChatState = { booking: null, awaitingBrief: false, lastScope: null };

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { GUIDE_NAME, useAiGuide } from "@/context/AiGuideContext";
-import { BrandMark } from "@/components/ui/BrandMark";
+import { AlixHead } from "@/components/AiGuideBot";
 
 const AI = { cyan: "#06B6D4", blue: "#3B82F6", violet: "#8B5CF6", magenta: "#EC4899" };
 
@@ -29,8 +29,8 @@ export function AlixLauncher() {
               className="absolute inset-0 rounded-full opacity-80 blur-[5px]"
               style={{ background: `conic-gradient(${AI.cyan}, ${AI.blue}, ${AI.violet}, ${AI.magenta}, ${AI.cyan})` }}
             />
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#0b0d10]">
-              <BrandMark className="h-7 w-7" />
+            <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-frame">
+              <AlixHead className="h-6 w-6" />
             </span>
           </span>
           Ask {GUIDE_NAME}

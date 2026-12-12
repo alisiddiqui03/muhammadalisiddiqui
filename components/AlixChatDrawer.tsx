@@ -7,9 +7,8 @@ import { GUIDE_NAME, useAiGuide } from "@/context/AiGuideContext";
 import { siteConfig } from "@/lib/site";
 import { cx } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
-import { pickVoice, speakable } from "@/components/AiGuideBot";
+import { AlixHead, pickVoice, speakable } from "@/components/AiGuideBot";
 import { AlixFitPanel } from "@/components/AlixFitPanel";
-import { BrandMark } from "@/components/ui/BrandMark";
 import {
   EMPTY_STATE,
   type AlixRequest,
@@ -37,7 +36,7 @@ const AI = { cyan: "#06B6D4", blue: "#3B82F6", violet: "#8B5CF6", magenta: "#EC4
 const GREETING: ChatMessage = {
   id: "hello",
   role: "assistant",
-  text: `Hi, I'm ${GUIDE_NAME}! Ask me anything about Ali's work, get a quick ballpark for your project, or book a call with him right here.`,
+  text: `Hi, I'm ${GUIDE_NAME}, Ali's AI guide! Ali builds mobile apps, web platforms, CRMs and AI agents that run in production, like Quantiva HQ and TezTar. Ask me anything about his work or tech in general, share a project idea, or I can book you a call with him.`,
 };
 
 const STARTERS = [
@@ -289,6 +288,10 @@ export function AlixChatDrawer() {
   const goTo = (target: string) => {
     if (target.startsWith("/")) {
       router.push(target);
+      return;
+    }
+    if (target === "#alix-book") {
+      void send("Book a discovery call", { intent: "book" });
       return;
     }
     if (target === "#alix-fit") {
@@ -813,8 +816,8 @@ function Avatar({ active }: { active: boolean }) {
         animate={{ opacity: active ? [0.55, 0.95, 0.55] : 0.55, rotate: 360 }}
         transition={{ opacity: { duration: 1.4, repeat: Infinity }, rotate: { duration: 8, repeat: Infinity, ease: "linear" } }}
       />
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#0b0d10] ring-1 ring-white/20">
-        <BrandMark className="h-8 w-8" />
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#f4f1ea] ring-1 ring-white/20">
+        <AlixHead className="h-7 w-7" />
       </span>
     </span>
   );

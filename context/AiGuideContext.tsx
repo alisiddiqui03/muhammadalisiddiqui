@@ -57,7 +57,7 @@ const TALK: GuideChip = { label: "Let's Talk ↗", target: "#contact" };
 export const SECTION_LINES: Record<GuideSection, GuideLine> = {
   hero: {
     id: "hero",
-    text: `Hi, I'm ${GUIDE_NAME}! Paste a JD or project brief for an instant fit check, estimate scope, or book a call.`,
+    text: `Hi, I'm ${GUIDE_NAME}! Ask about Ali's mobile, web and AI work, paste a JD or brief for a fit check, or book a call.`,
     pose: "wave",
     chips: [WORK, TALK],
   },
