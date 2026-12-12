@@ -57,7 +57,7 @@ const TALK: GuideChip = { label: "Let's Talk ↗", target: "#contact" };
 export const SECTION_LINES: Record<GuideSection, GuideLine> = {
   hero: {
     id: "hero",
-    text: `Hi, I'm ${GUIDE_NAME}! Ask about Ali's work, estimate a project, or book a call.`,
+    text: `Hi, I'm ${GUIDE_NAME}! Paste a JD or project brief for an instant fit check, estimate scope, or book a call.`,
     pose: "wave",
     chips: [WORK, TALK],
   },
@@ -195,8 +195,13 @@ type GuideApi = {
   registerHeroSlot: (el: HTMLElement | null) => void;
   /** The two way chat drawer. */
   chatOpen: boolean;
-  /** Open the drawer, optionally starting a flow (book, estimate, best work). */
+  /** Open the drawer, optionally on a tab and/or starting a flow (book, estimate, best work). */
   openChat: (start?: ChatStart) => void;
+  /** Which drawer tab is showing. */
+  chatTab: ChatTab;
+  setChatTab: (t: ChatTab) => void;
+  /** A brief waiting for the Fit tab; the id changes with every request. */
+  fitPrefill: { id: number; text: string } | null;
   closeChat: () => void;
   /** A start request the drawer consumes once (id changes per request). */
   chatStart: (ChatStart & { id: number }) | null;
@@ -205,7 +210,9 @@ type GuideApi = {
   markBooked: () => void;
 };
 
-export type ChatStart = { intent?: "book" | "estimate" | "best-work"; text?: string };
+export type ChatTab = "chat" | "fit";
+/** `brief` prefills the Fit / Brief Check text box (from solution and case study pages). */
+export type ChatStart = { intent?: "book" | "estimate" | "best-work"; text?: string; tab?: ChatTab; brief?: string };
 
 const BOOKED_KEY = "alix:booked";
 
@@ -251,8 +258,18 @@ export function AiGuideProvider({ children }: { children: React.ReactNode }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatStart, setChatStart] = useState<GuideApi["chatStart"]>(null);
   const startId = useRef(0);
+  const [chatTab, setChatTab] = useState<ChatTab>("chat");
+  const [fitPrefill, setFitPrefill] = useState<{ id: number; text: string } | null>(null);
   const openChat = useCallback((start?: ChatStart) => {
-    if (start) setChatStart({ ...start, id: ++startId.current });
+    if (start?.tab) setChatTab(start.tab);
+    if (start?.brief) {
+      setChatTab("fit");
+      setFitPrefill({ id: ++startId.current, text: start.brief });
+    }
+    if (start?.intent || start?.text) {
+      setChatTab("chat");
+      setChatStart({ ...start, id: ++startId.current });
+    }
     setChatOpen(true);
   }, []);
   const closeChat = useCallback(() => setChatOpen(false), []);
@@ -287,6 +304,9 @@ export function AiGuideProvider({ children }: { children: React.ReactNode }) {
       registerHeroSlot,
       chatOpen,
       openChat,
+      chatTab,
+      setChatTab,
+      fitPrefill,
       closeChat,
       chatStart,
       consultationBooked,
@@ -303,6 +323,8 @@ export function AiGuideProvider({ children }: { children: React.ReactNode }) {
       registerHeroSlot,
       chatOpen,
       openChat,
+      chatTab,
+      fitPrefill,
       closeChat,
       chatStart,
       consultationBooked,

@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useRouter } from "next/navigation";
 import { GUIDE_NAME, useAiGuide } from "@/context/AiGuideContext";
 import { siteConfig } from "@/lib/site";
 import { cx } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { pickVoice, speakable } from "@/components/AiGuideBot";
+import { AlixFitPanel } from "@/components/AlixFitPanel";
+import { BrandMark } from "@/components/ui/BrandMark";
 import {
   EMPTY_STATE,
   type AlixRequest,
@@ -91,6 +94,10 @@ export function AlixChatDrawer() {
   const [{ messages, state }, setChat] = useState<Stored>(load);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  /* The tab lives in the guide context so outside triggers (the welcome
+     bubble, the hero pill) can open the drawer straight onto Fit. */
+  const { chatTab: tab, setChatTab: setTab, fitPrefill } = useAiGuide();
+  const router = useRouter();
   const [voiceReply, setVoiceReply] = useState(false);
   const [listening, setListening] = useState(false);
   const canListen = useClientValue(() => recognitionCtor() !== null, false);
@@ -280,12 +287,33 @@ export function AlixChatDrawer() {
   };
 
   const goTo = (target: string) => {
+    if (target.startsWith("/")) {
+      router.push(target);
+      return;
+    }
+    if (target === "#alix-fit") {
+      setTab("fit");
+      return;
+    }
     const el = document.querySelector(target);
-    if (!el) return;
+    if (!el) {
+      /* On a solution or case study page the home sections live at "/". */
+      if (target.startsWith("#")) router.push(`/${target}`);
+      return;
+    }
     const top = el.getBoundingClientRect().top + window.scrollY - 8;
     const ev = new CustomEvent("site:scroll-to", { detail: { top }, cancelable: true });
     if (window.dispatchEvent(ev)) window.scrollTo({ top, behavior: "smooth" });
     if (window.matchMedia("(max-width: 639px)").matches) closeChat();
+  };
+
+  /* Fit check -> booking: the fit brief becomes the booking summary. */
+  const bookFromFit = (fitBrief: string) => {
+    const nextState: ChatState = { ...chatRef.current.state, lastScope: null, fitBrief };
+    chatRef.current = { ...chatRef.current, state: nextState };
+    setChat((c) => ({ ...c, state: nextState }));
+    setTab("chat");
+    void send("Book a call about my fit check", { intent: "book" });
   };
 
   const status = consultationBooked ? siteConfig.alixStatus.booked : siteConfig.alixStatus.open;
@@ -349,6 +377,39 @@ export function AlixChatDrawer() {
             </HeaderButton>
           </header>
 
+          {/* ---------------- tabs */}
+          <div role="tablist" aria-label="Alix modes" className="flex gap-1 border-b border-white/10 px-3 py-2">
+            {(
+              [
+                ["chat", "Chat"],
+                ["fit", "Fit / Brief Check"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`alix-tab-${id}`}
+                aria-selected={tab === id}
+                aria-controls={`alix-panel-${id}`}
+                onClick={() => setTab(id)}
+                className={cx(
+                  "min-h-9 flex-1 rounded-full px-3 text-[0.8rem] transition-colors",
+                  tab === id ? "bg-white/[0.12] font-medium text-white" : "text-white/55 hover:bg-white/[0.05] hover:text-white/85",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {tab === "fit" ? (
+            <div id="alix-panel-fit" role="tabpanel" aria-labelledby="alix-tab-fit" className="flex min-h-0 flex-1 flex-col">
+              {/* Remounts with a fresh prefill whenever a page asks for one. */}
+              <AlixFitPanel key={fitPrefill?.id ?? 0} initialBrief={fitPrefill?.text ?? ""} onBook={bookFromFit} />
+            </div>
+          ) : (
+          <div id="alix-panel-chat" role="tabpanel" aria-labelledby="alix-tab-chat" className="flex min-h-0 flex-1 flex-col">
           {/* ---------------- messages */}
           <div
             ref={listRef}
@@ -374,6 +435,13 @@ export function AlixChatDrawer() {
           {/* ---------------- starters + input */}
           <div className="border-t border-white/10 px-3 pb-3 pt-2.5">
             <div data-lenis-prevent className="no-scrollbar -mx-3 mb-2.5 flex gap-1.5 overflow-x-auto px-3">
+              <button
+                type="button"
+                onClick={() => setTab("fit")}
+                className="shrink-0 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-[0.76rem] text-white/85 transition-colors hover:border-white/40 hover:bg-white/10"
+              >
+                {"\u{1F9E9}"} Check JD / Brief Fit
+              </button>
               {STARTERS.map((s) => (
                 <button
                   key={s.intent}
@@ -446,6 +514,8 @@ export function AlixChatDrawer() {
               </button>
             </form>
           </div>
+          </div>
+          )}
         </motion.section>
       ) : null}
     </AnimatePresence>
@@ -743,11 +813,8 @@ function Avatar({ active }: { active: boolean }) {
         animate={{ opacity: active ? [0.55, 0.95, 0.55] : 0.55, rotate: 360 }}
         transition={{ opacity: { duration: 1.4, repeat: Infinity }, rotate: { duration: 8, repeat: Infinity, ease: "linear" } }}
       />
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#1b2030] ring-1 ring-white/20">
-        <span className="flex h-4 w-6 items-center justify-center gap-1 rounded-md bg-[#0b0d10]">
-          <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_6px_#67e8f9]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_6px_#67e8f9]" />
-        </span>
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#0b0d10] ring-1 ring-white/20">
+        <BrandMark className="h-8 w-8" />
       </span>
     </span>
   );

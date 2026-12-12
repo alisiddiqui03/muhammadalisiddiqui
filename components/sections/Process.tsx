@@ -14,7 +14,6 @@ import {
 } from "motion/react";
 import { phases } from "@/data/process";
 import { useAiGuideOptional } from "@/context/AiGuideContext";
-import { processShowcase } from "@/data/portfolio";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { CollageElement } from "@/components/collage/CollageElement";
 import { usePointer } from "@/components/collage/usePointer";
@@ -35,14 +34,19 @@ import { cx } from "@/lib/utils";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
- * A different site per step, so the visual moves with the journey instead of
- * one screenshot sitting there through all five. Each is picked for what the
- * step is about rather than at random — discovery, structure, art direction,
- * the build, the launch.
+ * One dedicated illustration per step, so the visual moves with the journey:
+ * discovery, structure, UI system, the build, the launch. 4:3 artwork shown
+ * whole in a 4:3 print. Captions follow the site's no dash rule. Wraps if a
+ * step is ever added without a visual, so no frame is left empty.
  */
-/* Chosen in `processShowcase` (data/portfolio.ts). Wraps if a step is ever
-   added without a site, so no step is left holding an empty frame. */
-const SHOWCASE = phases.map((_, i) => processShowcase[i % processShowcase.length]);
+const PROCESS_VISUALS = [
+  { src: "/images/process/talk.jpg", caption: "Discovery & Scope", alt: "Discovery call notes with goals, audience and core flow beside a scope and plan sketch" },
+  { src: "/images/process/think.jpg", caption: "Sitemap & Wireframes", alt: "Sitemap and wireframe flow mapping the MVP and core user flow" },
+  { src: "/images/process/design.jpg", caption: "UI System & Screens", alt: "UI system with components, color palette and app and web screens" },
+  { src: "/images/process/build.jpg", caption: "Full Stack & QA", alt: "Full stack build pipeline connecting APIs, database, mobile and web apps through QA" },
+  { src: "/images/process/ship.jpg", caption: "Live Launch & Handover", alt: "Live product dashboard on a phone and laptop after launch" },
+];
+const SHOWCASE = phases.map((_, i) => PROCESS_VISUALS[i % PROCESS_VISUALS.length]);
 
 /**
  * One colour per step, from the site's four.
@@ -400,18 +404,19 @@ export function Process() {
                         transition={{ duration: 0.62, ease: EASE }}
                       >
                         <div className="relative border border-[var(--line-paper)] bg-frame p-2 shadow-[0_26px_60px_-34px_var(--shade)]">
-                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-soft">
+                          <div className="relative aspect-[4/3] w-full overflow-hidden bg-ink-soft">
                             <Image
-                              src={SHOWCASE[active].desktopImage}
-                              alt=""
+                              src={SHOWCASE[active].src}
+                              alt={SHOWCASE[active].alt}
                               fill
-                              quality={62}
+                              quality={72}
                               sizes="26vw"
-                              className="object-cover object-top"
+                              loading="eager"
+                              className="object-cover object-center"
                             />
                           </div>
                           <figcaption className="t-label mt-2 text-[0.55rem] text-muted-ink">
-                            {SHOWCASE[active].name}
+                            {SHOWCASE[active].caption}
                           </figcaption>
                         </div>
                       </motion.figure>
@@ -557,16 +562,20 @@ export function Process() {
                       {/* The same per-step site as the desktop scene, so the
                           two layouts tell the identical story. */}
                       <figure className="relative mt-5 border border-[var(--line-paper)] bg-frame p-1.5 shadow-[0_18px_40px_-28px_var(--shade)]">
-                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-soft">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-ink-soft">
                           <Image
-                            src={SHOWCASE[i].desktopImage}
-                            alt=""
+                            src={SHOWCASE[i].src}
+                            alt={SHOWCASE[i].alt}
                             fill
-                            quality={58}
+                            quality={72}
                             sizes="90vw"
-                            className="object-cover object-top"
+                            /* Mounted when the step opens: eager avoids the
+                               lazy image never starting in Chrome. */
+                            loading="eager"
+                            className="object-cover object-center"
                           />
                         </div>
+                        <figcaption className="t-label mt-2 px-0.5 text-[0.55rem] text-muted-ink">{SHOWCASE[i].caption}</figcaption>
                         <Image
                           src="/collage/paper/black-tape.png"
                           alt=""

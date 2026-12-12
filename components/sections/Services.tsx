@@ -9,8 +9,8 @@ import { usePointer } from "@/components/collage/usePointer";
 import { Cursor, GridPatch, Plus } from "@/components/collage/Marks";
 import { cx } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
-import { projects } from "@/data/projects";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { SHOWCASE_TO_SOLUTION, solutionBySlug } from "@/lib/seo/catalog";
 
 /**
  * Things I'm good at.
@@ -19,10 +19,9 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
  * piece on the right and the accent on the left, so the section is browsed
  * rather than read.
  *
- * The panel shows one of his own projects per word, taped to the wall like
- * the rest of the collage. The caption names that project and its real
- * stack, so the pairing illustrates the kind of work without claiming a
- * project used a technology it didn't.
+ * The panel shows a custom illustration per word, taped to the wall like
+ * the rest of the collage, with a caption naming the area and its stack.
+ * Captions keep the site's no dash rule ("Cross Platform", "Full Stack").
  *
  * Below the desktop split (under 1024px) the side panel is hidden and the
  * list becomes a single open accordion: the print opens directly under the
@@ -34,46 +33,42 @@ const AREAS = [
     word: "AI",
     does: "AI powered features · smart signals · automation",
     accent: "var(--color-accent)",
-    shot: "quantiva-hq",
+    image: "/images/capabilities/ai.jpg",
+    caption: "Autonomous Agents & AI Workflows · Gemini, RAG & Python",
   },
   {
     id: "hybrid",
     word: "Hybrid apps",
     does: "Flutter · React Native · iOS & Android · Firebase",
     accent: "var(--color-lime-deep)",
-    shot: "md-scents",
+    image: "/images/capabilities/hybrid-apps.jpg",
+    caption: "Cross Platform Mobile · Flutter, iOS & Android",
   },
   {
     id: "webapps",
     word: "Web apps",
     does: "Next.js · TypeScript · Node.js · REST & GraphQL",
     accent: "var(--color-coral)",
-    shot: "trenndi",
+    image: "/images/capabilities/web-apps.jpg",
+    caption: "Full Stack Web Platforms · Next.js, React & TypeScript",
   },
   {
     id: "crm",
     word: "CRM & SaaS",
     does: "dashboards · admin panels · PostgreSQL · MongoDB",
     accent: "var(--color-accent)",
-    shot: "teztar",
+    image: "/images/capabilities/crm-saas.jpg",
+    caption: "Admin Hubs, Pipelines & SaaS · Multi Role Systems",
   },
   {
     id: "commerce",
     word: "Commerce",
     does: "ecommerce · payments · checkout · Stripe & PayPal",
     accent: "var(--color-lime-deep)",
-    shot: "shoeszilla",
+    image: "/images/capabilities/commerce.jpg",
+    caption: "Storefronts & Digital Payments · Stripe, WooCommerce & IAP",
   },
-].map((a) => {
-  const project = projects.find((p) => p.slug === a.shot && p.desktopImage);
-  return {
-    ...a,
-    image: project?.desktopImage ?? null,
-    caption: project
-      ? [project.name, project.tech.slice(0, 2).join(", ")].filter(Boolean).join(" · ")
-      : null,
-  };
-});
+];
 
 /** "Other" from his declared skills — a margin note rather than a fifth row. */
 const ALSO = ["REST APIs", "CI/CD", "Agile", "Testing"];
@@ -180,6 +175,8 @@ export function Services() {
                       </span>
                     ) : null}
                   </button>
+                  {/* Desktop: the active word links to its solution page. */}
+                  {!stacked && on ? <SolutionLink id={a.id} className="-mt-2 mb-4 ml-2" /> : null}
 
                   <AnimatePresence initial={false}>
                     {stacked && on ? (
@@ -194,6 +191,7 @@ export function Services() {
                       >
                         <div className="px-1 pb-7 pt-3">
                           <SkillPrint area={a} />
+                          <SolutionLink id={a.id} className="mt-4" />
                         </div>
                       </motion.div>
                     ) : null}
@@ -210,7 +208,7 @@ export function Services() {
           <div className="hidden lg:col-span-5 lg:block">
             {/* A taped print of one of his projects, in the same paper-and-
                 tape language as the hero pins and the process scenes. Shown
-                whole at 16:10 so nothing on the capture is sliced off. */}
+                whole at 4:3, the illustrations' own ratio, so nothing is sliced off. */}
             <div className="relative aspect-[6/5] w-full tilt-r">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.figure
@@ -222,15 +220,15 @@ export function Services() {
                   transition={{ duration: reduce ? 0.2 : 0.7, ease: [0.16, 1, 0.3, 1] }}
                 >
                   <div className="relative border border-[var(--line-paper)] bg-frame p-2.5 shadow-[0_26px_50px_-28px_var(--shade)]">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-soft">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-ink-soft">
                       {current.image ? (
                         <Image
                           src={current.image}
-                          alt=""
+                          alt={`${current.word}: ${current.caption.split(" · ")[0]}`}
                           fill
                           quality={86}
                           sizes="(max-width: 1024px) 92vw, 34vw"
-                          className="object-cover object-top"
+                          className="object-cover object-center"
                         />
                       ) : null}
                     </div>
@@ -263,15 +261,18 @@ export function Services() {
 function SkillPrint({ area }: { area: (typeof AREAS)[number] }) {
   return (
     <figure className="relative border border-[var(--line-paper)] bg-frame p-2 shadow-[0_22px_44px_-26px_var(--shade)]">
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-soft">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-ink-soft">
         {area.image ? (
           <Image
             src={area.image}
-            alt={area.caption ? `${area.caption.split(" · ")[0]} preview` : ""}
+            alt={`${area.word}: ${area.caption.split(" · ")[0]}`}
             fill
             quality={80}
             sizes="(max-width: 1023px) 92vw, 34vw"
-            className="object-cover object-top"
+            /* Mounted only when its row opens (after hydration), where a lazy
+               image can fail to start in Chrome: same fix as the project viewer. */
+            loading="eager"
+            className="object-cover object-center"
           />
         ) : null}
       </div>
@@ -284,5 +285,20 @@ function SkillPrint({ area }: { area: (typeof AREAS)[number] }) {
       />
       {area.caption ? <figcaption className="note mt-2 px-1">{area.caption}</figcaption> : null}
     </figure>
+  );
+}
+
+/** "Explore AI Agents & Automation →", linking a showcase word to its solution page. */
+function SolutionLink({ id, className }: { id: string; className?: string }) {
+  const sol = solutionBySlug(SHOWCASE_TO_SOLUTION[id] ?? "");
+  if (!sol) return null;
+  return (
+    <a
+      href={`/solutions/${sol.slug}`}
+      className={cx("tap group inline-flex items-center gap-2 text-[0.9rem] text-ink underline decoration-accent/50 underline-offset-4 transition-colors hover:text-accent", className)}
+    >
+      Explore {sol.name}
+      <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+    </a>
   );
 }

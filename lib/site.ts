@@ -37,7 +37,8 @@ export const me = {
  * not confirm it is live, so it is not assumed here. Set
  * `NEXT_PUBLIC_SITE_URL` to restore canonical, OpenGraph and JSON-LD URLs.
  */
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || null;
+/** Canonical origin. NEXT_PUBLIC_SITE_URL overrides it (no trailing slash). */
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://alisiddiqui.vercel.app").replace(/\/$/, "");
 
 /** "Full Stack Developer & UI/UX Designer · Flutter · React · WordPress" */
 export const positioning = `${me.role} · ${me.platforms.join(" · ")}`;

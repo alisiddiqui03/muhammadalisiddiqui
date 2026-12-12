@@ -15,6 +15,7 @@ import { Halftone, Plus } from "@/components/collage/Marks";
 import { useAiGuideOptional } from "@/context/AiGuideContext";
 import { useMediaQuery, TOUCH_PREVIEW_QUERY } from "@/lib/useMediaQuery";
 import type { PortfolioProject } from "@/data/projects";
+import { CASE_STUDIES, PROJECT_TO_CASE } from "@/lib/seo/catalog";
 
 /**
  * The archive — every project, as type.
@@ -357,6 +358,30 @@ export function PortfolioArchive() {
               </a>
             ) : null}
           </div>
+
+          {/* Deep dives: crawlable links to every engineering case study. */}
+          <div className="mt-[clamp(3rem,7vh,4.5rem)]">
+            <p className="t-label text-paper/55">Engineering case studies</p>
+            <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {CASE_STUDIES.map((c) => (
+                <li key={c.slug}>
+                  <a
+                    href={`/work/${c.slug}`}
+                    className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-white/15 p-4 transition-colors hover:border-white/45"
+                  >
+                    <span>
+                      <span className="t-label block text-[0.55rem] text-paper/50">{c.category}</span>
+                      <span className="mt-2 block text-[1.02rem] leading-snug text-paper">{c.title}</span>
+                    </span>
+                    <span className="flex items-center gap-1.5 text-[0.82rem] text-paper/70 group-hover:text-paper">
+                      Read case study
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -441,9 +466,18 @@ function ProjectDrawer({
                 : "bg-paper text-ink hover:bg-lime",
             )}
           >
-            View Case Study
+            Full Preview
             <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
+          {PROJECT_TO_CASE[p.slug] ? (
+            <a
+              href={`/work/${PROJECT_TO_CASE[p.slug]}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 text-[0.92rem] font-medium text-paper transition-colors hover:border-paper"
+            >
+              Read Case Study
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          ) : null}
         </div>
       </div>
     </div>

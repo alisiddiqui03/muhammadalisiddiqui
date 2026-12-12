@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { respond, routeFor, scopeReply } from "@/lib/alix/engine";
-import { complete, llmConfigured } from "@/lib/alix/llm";
+import { complete, llmConfigured, polishFit } from "@/lib/alix/llm";
+import { analyzeFit, FIT_MAX } from "@/lib/alix/fitAnalyzer";
 import { noDashes, plain } from "@/lib/alix/text";
 import { EMPTY_STATE, type AlixRequest, type AlixResponse, type ChatState } from "@/lib/alix/types";
 import { clientIp, rateLimited } from "@/lib/server/rateLimit";
@@ -27,6 +28,7 @@ function sanitizeState(s: unknown): ChatState {
         : null,
     awaitingBrief: Boolean(st.awaitingBrief),
     lastScope: st.lastScope && typeof st.lastScope === "object" ? st.lastScope : null,
+    fitBrief: typeof st.fitBrief === "string" ? st.fitBrief.slice(0, 600) : null,
   };
 }
 
@@ -40,6 +42,14 @@ export async function POST(request: Request) {
     raw = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  /* Fit / Brief Check: deterministic first, a model may only polish two lines. */
+  if (raw.mode === "fit_check") {
+    const fit = analyzeFit(typeof raw.brief === "string" ? raw.brief.slice(0, FIT_MAX + 2000) : "");
+    if (!fit.ok || !llmConfigured()) return NextResponse.json({ fit, source: "rules" });
+    const polished = await polishFit(fit);
+    return NextResponse.json({ fit: polished ?? fit, source: polished ? "llm" : "rules" });
   }
 
   const message = typeof raw.message === "string" ? raw.message.slice(0, 1000) : "";

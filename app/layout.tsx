@@ -5,7 +5,9 @@ import {
   JetBrains_Mono,
   Caveat,
 } from "next/font/google";
-import { siteConfig, me, siteUrl, shareImage, socialLinks } from "@/lib/site";
+import { siteConfig, siteUrl, shareImage } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { siteGraph } from "@/lib/seo/schema";
 import { Analytics } from "@/components/analytics/Analytics";
 import "./globals.css";
 
@@ -47,17 +49,9 @@ const description =
   "M Ali Siddiqui builds AI powered products: hybrid iOS and Android apps, custom web apps, CRMs and SaaS, from idea to a live launch.";
 
 export const metadata: Metadata = {
-  /* Resolves the share image's absolute URL. Uses the configured domain when
-     set, else the Vercel deployment's own URL, else localhost for local
-     builds. Canonical and JSON-LD URLs still wait for a real domain. */
-  metadataBase: new URL(
-    siteUrl ??
-      (process.env.VERCEL_PROJECT_PRODUCTION_URL
-        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-        : process.env.VERCEL_URL
-          ? `https://${process.env.VERCEL_URL}`
-          : "http://localhost:3000"),
-  ),
+  /* Canonical origin for share images, canonical URLs and JSON-LD:
+     NEXT_PUBLIC_SITE_URL, else https://alisiddiqui.vercel.app (lib/site.ts). */
+  metadataBase: new URL(siteUrl),
   title: {
     default: title,
     template: `%s | ${title}`,
@@ -85,7 +79,7 @@ export const metadata: Metadata = {
   creator: siteConfig.name,
   openGraph: {
     type: "website",
-    ...(siteUrl ? { url: siteUrl } : {}),
+    url: siteUrl,
     siteName: title,
     title,
     description,
@@ -122,44 +116,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/**
- * Person, not Organization. This is one developer: claiming an organisation
- * in structured data would misrepresent him to search engines. Only contact
- * data he publishes himself is included; `url`/`image` appear once a real
- * origin is configured.
- */
-const personSchema = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: me.name,
-  ...(siteUrl
-    ? {
-        url: siteUrl,
-        image: new URL(shareImage.src, siteUrl).toString(),
-      }
-    : {}),
-  jobTitle: me.role,
-  description: siteConfig.description,
-  email: `mailto:${siteConfig.email}`,
-  telephone: siteConfig.phone.display,
-  address: { "@type": "PostalAddress", addressCountry: "IT" },
-  sameAs: socialLinks.map((l) => l.href),
-  knowsAbout: [
-    "Artificial Intelligence",
-    "AI Integration",
-    "Hybrid App Development",
-    "Mobile App Development",
-    "Custom Web Applications",
-    "CRM Development",
-    "SaaS",
-    "Fintech",
-    "Flutter",
-    "Next.js",
-    "Node.js",
-    "Firebase",
-  ],
-};
-
 const themeScript = `try{if(localStorage.getItem("theme")==="dark"){document.documentElement.dataset.theme="dark";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content","#0e0e10")})}}catch(e){}`;
 
 export default function RootLayout({
@@ -180,10 +136,9 @@ export default function RootLayout({
           Skip to content
         </a>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
-        />
+        {/* Site wide knowledge graph: Person, ProfessionalService and the
+            OfferCatalog of solution pillars (lib/seo/schema.ts). */}
+        <JsonLd data={siteGraph()} />
         <Analytics />
       </body>
     </html>

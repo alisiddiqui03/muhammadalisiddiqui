@@ -43,6 +43,8 @@ export type ChatState = {
   /** True right after "Estimate my project": the next message is the brief. */
   awaitingBrief: boolean;
   lastScope: ScopeCard | null;
+  /** Set by a Fit / Brief Check: becomes the booking summary if no scope card exists. */
+  fitBrief?: string | null;
 };
 
 export const EMPTY_STATE: ChatState = { booking: null, awaitingBrief: false, lastScope: null };
@@ -72,6 +74,9 @@ export type ChatMessage = {
 
 /** POST /api/alix */
 export type AlixRequest = {
+  /** "fit_check" runs the JD & brief analyzer on `brief` instead of a chat turn. */
+  mode?: "chat" | "fit_check";
+  brief?: string;
   message: string;
   /** Set when the visitor tapped a slot pill rather than typing. */
   slot?: Partial<Slot>;

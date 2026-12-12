@@ -12,6 +12,7 @@ import {
 } from "@/context/AiGuideContext";
 import { useModals } from "@/components/forms/ModalProvider";
 import { siteConfig } from "@/lib/site";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { cx } from "@/lib/utils";
 
@@ -515,8 +516,8 @@ function GuideBot() {
               className="absolute -inset-1 rounded-full opacity-70 blur-md"
               style={{ background: `conic-gradient(${AI.cyan}, ${AI.blue}, ${AI.violet}, ${AI.magenta}, ${AI.cyan})` }}
             />
-            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-frame" />
-            <MiniHead />
+            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#0b0d10]" />
+            <BrandMark className="relative h-11 w-11" />
             <span className="t-label pointer-events-none absolute -top-9 right-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[0.6rem] text-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100">
               {GUIDE_NAME} · AI Guide
             </span>
@@ -554,7 +555,8 @@ function GuideBot() {
       align={mode === "hero" ? "center" : "bottom"}
       width={bubbleW}
       onChip={go}
-      onAsk={() => openChat()}
+      onAsk={() => openChat({ tab: "chat" })}
+      onFit={() => openChat({ tab: "fit" })}
       status={consultationBooked ? siteConfig.alixStatus.booked : siteConfig.alixStatus.open}
       booked={consultationBooked}
       footer={pill}
@@ -722,6 +724,7 @@ function SpeechBubble({
   width,
   onChip,
   onAsk,
+  onFit,
   status,
   booked,
   footer,
@@ -737,6 +740,7 @@ function SpeechBubble({
   width: number;
   onChip: (target: string) => void;
   onAsk: () => void;
+  onFit: () => void;
   status: string;
   booked: boolean;
   footer: React.ReactNode;
@@ -813,7 +817,25 @@ function SpeechBubble({
         ) : null}
       </p>
 
-      {awake ? (
+      {awake && line.id === "hero" ? (
+        /* The welcome bubble leads with the fit check, so it's found on load. */
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onFit}
+            className="relative whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[11px] font-medium text-paper shadow-[0_6px_16px_-8px_var(--shade)] transition-transform duration-300 before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] hover:-translate-y-px"
+          >
+            Check JD / Brief Fit <span aria-hidden="true">{"\u2728"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onAsk}
+            className="relative whitespace-nowrap rounded-full border border-ink/15 bg-[var(--chip-bg)] px-3 py-1.5 text-[11px] text-ink transition-colors duration-300 before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] hover:border-accent hover:text-[var(--chip-hover)]"
+          >
+            Chat / Book Call
+          </button>
+        </div>
+      ) : awake ? (
         <div className="mt-2.5 flex items-center gap-1.5">
           <button
             type="button"
@@ -1372,30 +1394,5 @@ function Robot({
         }}
       />
     </div>
-  );
-}
-
-/** The minimized badge's face: just the head, same parts as the robot. */
-function MiniHead() {
-  const id = useSvgId("aigm");
-  return (
-    <svg viewBox="36 4 148 128" className="relative h-9 w-9" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}visor`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1d2338" />
-          <stop offset="1" stopColor="#05070d" />
-        </linearGradient>
-        <linearGradient id={`${id}eye`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#c9fbff" />
-          <stop offset="1" stopColor={AI.violet} />
-        </linearGradient>
-      </defs>
-      <line x1="110" y1="34" x2="110" y2="17" stroke="#a6abb5" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="110" cy="13" r="6" fill={AI.cyan} />
-      <rect x="50" y="32" width="120" height="94" rx="40" fill="#ffffff" stroke="#d6d2c9" strokeWidth="2" />
-      <rect x="61" y="50" width="98" height="58" rx="27" fill={`url(#${id}visor)`} />
-      <ellipse cx="92" cy="79" rx="6.5" ry="8.5" fill={`url(#${id}eye)`} />
-      <ellipse cx="128" cy="79" rx="6.5" ry="8.5" fill={`url(#${id}eye)`} />
-    </svg>
   );
 }

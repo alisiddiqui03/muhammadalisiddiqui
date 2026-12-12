@@ -1,4 +1,6 @@
 import { knowledgePrompt } from "./knowledge";
+import type { FitResult } from "./fitAnalyzer";
+import { noDashes, plain } from "./text";
 import type { ChatRole } from "./types";
 
 /* ==========================================================================
@@ -118,4 +120,48 @@ export async function complete(turns: Turn[], system = systemPrompt()): Promise<
   const o = process.env.OPENAI_API_KEY;
   if (o) return openai(system, turns, o);
   return null;
+}
+
+/**
+ * Fit / Brief Check polish. The model sees ONLY the deterministic result and
+ * may rewrite two sentences (summary, next step) for tone. Everything else
+ * stays as computed. Any output that adds numbers, percentages, money, or
+ * drops the call, is thrown away and the deterministic text is kept.
+ */
+export async function polishFit(fit: FitResult): Promise<FitResult | null> {
+  const system = [
+    "You polish two short sentences for a portfolio's job description and project brief fit checker about the developer Ali.",
+    "Use ONLY the facts in the JSON you are given. Do not add skills, projects, clients, industries, numbers, percentages, scores, prices or rates.",
+    "Keep the fit tier wording and meaning exactly. Keep it honest: if something is new or a gap, say so.",
+    "Never use dash characters of any kind. Plain text only.",
+    "The next step must invite booking a call, and say Ali confirms scope and quote on the call when it is a project brief.",
+    'Reply with JSON only: {"summary": "...", "recommendedNextStep": "..."}',
+  ].join("\n");
+  const facts = JSON.stringify({
+    fitTier: fit.fitTier,
+    mode: fit.mode,
+    summary: fit.summary,
+    recommendedNextStep: fit.recommendedNextStep,
+    matchedAreas: fit.matchedStrengths.map((m) => m.area),
+    gaps: fit.honestGapsAndDiscovery,
+  });
+  const out = await complete([{ role: "user", text: facts }], system);
+  if (!out) return null;
+  try {
+    const json = JSON.parse(out.replace(/^```(json)?|```$/gm, "").trim()) as { summary?: unknown; recommendedNextStep?: unknown };
+    const ok = (v: unknown, original: string): v is string => {
+      if (typeof v !== "string" || v.length < 12 || v.length > 360) return false;
+      if (/%|[$€£]|\b(usd|eur|per hour|hourly|score)\b/i.test(v)) return false;
+      const nums = (s: string) => new Set(s.match(/\d+/g) ?? []);
+      const allowed = nums(original + JSON.stringify(fit));
+      return [...nums(v)].every((n) => allowed.has(n));
+    };
+    if (!ok(json.summary, fit.summary) || !ok(json.recommendedNextStep, fit.recommendedNextStep)) return null;
+    const next = noDashes(plain(json.recommendedNextStep));
+    if (!/\bcall\b/i.test(next)) return null;
+    if (fit.mode !== "recruiter_jd" && !/scope and quote/i.test(next)) return null;
+    return { ...fit, summary: noDashes(plain(json.summary)), recommendedNextStep: next };
+  } catch {
+    return null;
+  }
 }

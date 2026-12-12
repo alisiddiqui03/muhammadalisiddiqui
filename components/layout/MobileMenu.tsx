@@ -15,9 +15,11 @@ const links = siteConfig.nav;
 export function MobileMenu({
   open,
   onClose,
+  base = "",
 }: {
   open: boolean;
   onClose: () => void;
+  base?: string;
 }) {
   const { openEnquiry } = useModals();
   const reduce = useSafeReducedMotion();
@@ -61,7 +63,7 @@ export function MobileMenu({
                   className="overflow-hidden border-b border-[var(--line-ink)]"
                 >
                   <motion.a
-                    href={item.href}
+                    href={`${base}${item.href}`}
                     onClick={onClose}
                     className="group flex items-baseline gap-5 py-[0.42em]"
                     initial={reduce ? { opacity: 0 } : { y: "110%" }}

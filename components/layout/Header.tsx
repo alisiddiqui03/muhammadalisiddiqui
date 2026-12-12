@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { siteConfig } from "@/lib/site";
 import { cx } from "@/lib/utils";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { ArrowUpRight } from "@/components/ui/Arrow";
 import { useModals } from "@/components/forms/ModalProvider";
 import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
-export function Header() {
+/** `base` is "/" on subpages so in page anchors (#work) point back home. */
+export function Header({ base = "" }: { base?: string }) {
   const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { scrollY } = useScroll();
@@ -42,13 +44,14 @@ export function Header() {
         <div className="shell-wide flex items-center justify-between gap-3 sm:gap-6">
           {/* Wordmark */}
           <a
-            href="#top"
+            href={base ? "/" : "#top"}
             aria-label={`${siteConfig.shortName}, back to top`}
             className={cx(
-              "group relative z-10 -my-2.5 flex min-w-0 items-baseline gap-[0.35em] py-2.5 text-[0.82rem] font-medium tracking-[0.16em] transition-colors duration-300",
+              "group relative z-10 -my-2.5 flex min-w-0 items-center gap-[0.35em] py-2.5 text-[0.82rem] font-medium tracking-[0.16em] transition-colors duration-300",
               menuOpen ? "text-[#f4f1ea]" : "text-ink",
             )}
           >
+            <BrandMark className="mr-1.5 h-7 w-7 transition-transform duration-500 group-hover:rotate-[8deg] min-[360px]:h-8 min-[360px]:w-8" />
             <span className="whitespace-nowrap text-[0.92rem] tracking-[0.1em] min-[360px]:text-[1rem] min-[360px]:tracking-[0.12em]">{siteConfig.brand}</span>
             <span
               aria-hidden="true"
@@ -65,7 +68,7 @@ export function Header() {
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
                   <a
-                    href={item.href}
+                    href={`${base}${item.href}`}
                     className="group relative inline-block py-1 text-[0.92rem] tracking-[-0.01em] text-ink/70 transition-all duration-300 hover:translate-x-[2px] hover:text-ink"
                   >
                     {item.label}
@@ -123,7 +126,7 @@ export function Header() {
         </div>
       </motion.header>
 
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} base={base} />
     </>
   );
 }

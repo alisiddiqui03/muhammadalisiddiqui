@@ -1,4 +1,4 @@
-import { BEST_WORK, FACTS, KNOWN_PROJECTS, findProject, projectsUsing, type KnownProject } from "./knowledge";
+import { BEST_WORK, FACTS, KNOWN_PROJECTS, SOLUTIONS, findCaseStudy, findProject, projectsUsing, type KnownProject } from "./knowledge";
 import { dayOptions, isSlot, parseSlot, windowOptions } from "./slots";
 import { EMAIL_RE } from "./text";
 import type { AlixRequest, AlixResponse, BookingDraft, ChatState, ScopeCard, Slot } from "./types";
@@ -38,9 +38,15 @@ export function routeFor(req: AlixRequest): Route {
   if (req.slot || req.state.booking || req.intent === "book") return "booking";
   if (req.intent === "estimate" || req.state.awaitingBrief) return "estimate";
   if (req.intent === "best-work") return "qa";
+  if (looksLikeJd(t)) return "qa";
   if (BOOK_RE.test(t) && !THING_RE.test(t)) return "booking";
   if (BUILD_RE.test(t) && THING_RE.test(t) && t.length > 18 && !/\?$/.test(t)) return "estimate";
   return "qa";
+}
+
+/** A pasted job description: long, with hiring language. */
+function looksLikeJd(t: string): boolean {
+  return t.length > 250 && /\b(we are hiring|we're hiring|responsibilities|requirements|qualifications|candidate|job description|nice to have)\b/i.test(t);
 }
 
 export function respond(req: AlixRequest, now = new Date()): AlixResponse {
@@ -68,7 +74,7 @@ function booking(req: AlixRequest, now: Date): AlixResponse {
 
   // Start (or restart) the flow.
   if (!current) {
-    const draft: BookingDraft = { summary: state.lastScope?.brief };
+    const draft: BookingDraft = { summary: state.lastScope?.brief ?? state.fitBrief ?? undefined };
     return next(draft, state, now, `Lovely, let's get you on Ali's calendar. ${draft.summary ? "I've kept your project brief. " : ""}What's your name?`);
   }
 
@@ -284,9 +290,26 @@ export function answer(req: AlixRequest): AlixResponse {
   const state = { ...req.state, awaitingBrief: false };
   const r = (reply: string, extra: Partial<AlixResponse> = {}): AlixResponse => ({ reply, state, source: "rules", ...extra });
 
+  if (looksLikeJd(t) || /\b(job description|jd|fit check|am i a fit|is ali a fit|good fit)\b/.test(t)) {
+    return r("That looks like a role or brief to check against Ali's experience. Open the Fit / Brief Check tab, paste it there, and I'll map it to his real work with honest gaps, no scores.", {
+      actions: [{ label: "Open Fit / Brief Check", target: "#alix-fit" }],
+    });
+  }
+
   if (req.intent === "best-work" || /\b(best|top|favou?rite|featured|show)\b.*\b(work|projects?|apps?)\b|\bportfolio\b/.test(t)) {
     const list = BEST_WORK.slice(0, 4).map(projectLine).join("\n");
     return r(`Here's what Ali is proudest of:\n${list}\nWant me to estimate something similar for you?`, { actions: [WORK_ACTION] });
+  }
+
+  /* Case studies (AtCare and Alix live only in the catalog). */
+  const cs = findCaseStudy(t);
+  if (cs && !/\b(build|make|want|need)\b/.test(t)) {
+    return r(cs.bluf, { actions: [{ label: "Read the case study", target: `/work/${cs.slug}` }] });
+  }
+
+  if (/\b(shopify|wix|woocommerce|wordpress)\b/.test(t)) {
+    const web = SOLUTIONS.find((x) => x.slug === "custom-web-ecommerce")!;
+    return r(`Yes. ${web.bluf}`, { actions: [{ label: "Web & ecommerce solutions", target: `/solutions/${web.slug}` }] });
   }
 
   const p = findProject(t);
@@ -310,7 +333,7 @@ export function answer(req: AlixRequest): AlixResponse {
     return r(`You can email Ali at ${FACTS.email}, call or WhatsApp ${FACTS.phone}, or let me book a call for you right here.`);
   }
   if (/\b(experience|years|since|background|who is|about ali|who are you)\b/.test(t)) {
-    const since = FACTS.since ? ` He's been designing and building since ${FACTS.since}.` : "";
+    const since = ` He has ${FACTS.experience} and an ${FACTS.education[0]}.`;
     return r(`I'm Alix, Ali's AI companion. ${FACTS.name} is a ${FACTS.role} building AI powered apps, hybrid mobile apps, custom web apps and CRMs.${since} His work centres on ${FACTS.focus.map((f) => f.title.toLowerCase()).join(", ")}.`);
   }
 
@@ -332,8 +355,10 @@ export function answer(req: AlixRequest): AlixResponse {
     if (inTools) return r(`Yes, that's part of Ali's toolkit: ${FACTS.tools.join(", ")}.`);
   }
 
-  if (/\b(services?|what (do|can) (you|ali|he) (do|build)|skills?|offer)\b/.test(t)) {
-    return r(`Ali builds ${FACTS.specialties.slice(0, 8).join(", ").toLowerCase()}, and more. Tell me about your idea and I'll estimate it.`);
+  if (/\b(services?|solutions?|what (do|can) (you|ali|he) (do|build)|skills?|offer)\b/.test(t)) {
+    return r(`Ali works across five areas: ${SOLUTIONS.map((x) => x.name).join(", ")}. Tell me about your idea and I'll estimate it, or open a solution page for details.`, {
+      actions: [{ label: "See all solutions", target: "/solutions" }],
+    });
   }
   if (/^(hi|hello|hey|yo|salam|assalam|good (morning|afternoon|evening))\b/.test(t)) {
     return r("Hi! I'm Alix, Ali's AI companion. I can tell you about his work, estimate your project, or book a call with him. What would you like?");

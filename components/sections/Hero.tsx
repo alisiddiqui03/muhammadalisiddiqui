@@ -18,6 +18,7 @@ import { HeroOrbit } from "@/components/portfolio/orbit/HeroOrbit";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { CollageElement } from "@/components/collage/CollageElement";
 import { AiGuideHeroSlot } from "@/components/AiGuideBot";
+import { useAiGuideOptional } from "@/context/AiGuideContext";
 import { CurvedTypeRing } from "@/components/collage/CurvedTypeRing";
 import { PixelAccents } from "@/components/collage/PixelAccents";
 import { usePointer } from "@/components/collage/usePointer";
@@ -38,6 +39,7 @@ import { GridPatch, Halftone, Corners } from "@/components/collage/Marks";
  */
 export function Hero() {
   const { openEnquiry } = useModals();
+  const guide = useAiGuideOptional();
   const ref = useRef<HTMLElement>(null);
   const reduce = useSafeReducedMotion();
   const { px, py, onPointerMove, onPointerLeave } = usePointer();
@@ -279,6 +281,22 @@ export function Hero() {
               See the work
               <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
             </MagneticButton>
+            {guide ? (
+              <div className="flex basis-full justify-center">
+                <button
+                  type="button"
+                  onClick={() => guide.openChat({ tab: "fit" })}
+                  className="group/fit inline-flex min-h-10 items-center gap-2 rounded-full border border-ink/15 bg-frame/80 px-4 text-[0.82rem] text-muted-ink backdrop-blur-[2px] transition-colors duration-300 hover:border-accent hover:text-ink"
+                >
+                  <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-50" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+                  </span>
+                  Check Role or Project Fit
+                  <span aria-hidden="true" className="transition-transform duration-300 group-hover/fit:translate-x-0.5">→</span>
+                </button>
+              </div>
+            ) : null}
           </motion.div>
         </div>
       </div>

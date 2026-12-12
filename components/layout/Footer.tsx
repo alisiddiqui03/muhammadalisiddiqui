@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { me, siteConfig, socialLinks } from "@/lib/site";
+import { CASE_STUDIES, SOLUTIONS } from "@/lib/seo/catalog";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { DotTrail, Halftone, InkArrow, Plus } from "@/components/collage/Marks";
@@ -30,6 +32,38 @@ export function Footer() {
           {siteConfig.shortName}
         </p>
         <p className="note note-ink mt-4">{me.platforms.join(" / ")}</p>
+
+        {/* Crawlable paths to every solution and case study page. */}
+        <nav aria-label="Solutions and case studies" className="mt-[clamp(2.5rem,6vh,4rem)] grid grid-cols-1 gap-8 sm:grid-cols-2">
+          <div>
+            <p className="t-label text-paper/45">
+              <Link href="/solutions" className="transition-colors hover:text-paper">Solutions</Link>
+            </p>
+            <ul className="mt-3 space-y-1.5">
+              {SOLUTIONS.map((s) => (
+                <li key={s.slug}>
+                  <AnimatedLink href={`/solutions/${s.slug}`} className="text-[0.98rem] text-paper/80">
+                    {s.title}
+                  </AnimatedLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="t-label text-paper/45">
+              <Link href="/work" className="transition-colors hover:text-paper">Case studies</Link>
+            </p>
+            <ul className="mt-3 space-y-1.5">
+              {CASE_STUDIES.map((c) => (
+                <li key={c.slug}>
+                  <AnimatedLink href={`/work/${c.slug}`} className="text-[0.98rem] text-paper/80">
+                    {c.title}
+                  </AnimatedLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
 
         <div className="mt-[clamp(2.5rem,6vh,4rem)] flex flex-wrap items-end justify-between gap-x-10 gap-y-6 border-t border-[var(--line-ink)] pt-7">
           <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
