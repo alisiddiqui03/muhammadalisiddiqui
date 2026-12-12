@@ -141,7 +141,7 @@ export const shareImage = {
 export const personalFacts = [
   { k: "Based in", v: "Italy" },
   { k: "Working", v: "Remote" },
-  { k: "Designing since", v: "2018" },
+  { k: "Building since", v: "2018" },
 ] as const;
 
 /** Hero ring: how he works, plus the AI angle. */

@@ -16,6 +16,7 @@ import { useAiGuideOptional } from "@/context/AiGuideContext";
 import { useMediaQuery, TOUCH_PREVIEW_QUERY } from "@/lib/useMediaQuery";
 import type { PortfolioProject } from "@/data/projects";
 import { CASE_STUDIES, PROJECT_TO_CASE } from "@/lib/seo/catalog";
+import { AmbientDepth } from "@/components/ui/AmbientDepth";
 
 /**
  * The archive — every project, as type.
@@ -123,6 +124,7 @@ export function PortfolioArchive() {
       >
         {/* ---- scenery: near-black, so this is the quietest pass on the site.
              The rows are the composition; decoration only marks the margins. */}
+        <AmbientDepth glow="top-right" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <Halftone gap={14} dot={2.4} className="absolute -right-[3%] top-[6%] h-[22vw] w-[16vw] text-accent/25" />
           <Halftone gap={14} dot={2.4} className="absolute -left-[9%] bottom-[8%] hidden h-[15vw] w-[11vw] text-lime/15 lg:block" />

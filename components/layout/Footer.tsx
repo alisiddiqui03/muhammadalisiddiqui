@@ -4,6 +4,7 @@ import { CASE_STUDIES, SOLUTIONS } from "@/lib/seo/catalog";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { DotTrail, Halftone, InkArrow, Plus } from "@/components/collage/Marks";
+import { AmbientDepth } from "@/components/ui/AmbientDepth";
 
 /**
  * Footer.
@@ -13,7 +14,8 @@ import { DotTrail, Halftone, InkArrow, Plus } from "@/components/collage/Marks";
  */
 export function Footer() {
   return (
-    <footer className="theme-island relative overflow-hidden border-t border-[var(--line-paper)] bg-[#0e0e10] pb-9 pt-[clamp(3rem,8vh,5.5rem)] text-paper">
+    <footer className="theme-island relative overflow-hidden border-t border-[var(--line-paper)] bg-[#0e0e10] pb-44 pt-[clamp(3rem,8vh,5.5rem)] md:pb-9 text-paper">
+      <AmbientDepth glow="bottom" />
       <Halftone
         gap={12}
         dot={1.7}
@@ -93,13 +95,26 @@ export function Footer() {
                 </span>
               </AnimatedLink>
             </li>
-            <li>
-              <AnimatedLink href="#top" className="text-[1.02rem] text-paper/85">
-                Back to top
-              </AnimatedLink>
-            </li>
           </ul>
+        </div>
 
+        {/* Bottom row, left aligned on purpose: the Alix robot docks bottom
+            right, so nothing here can ever sit under it. */}
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a
+            href="#top"
+            className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-5 text-[0.9rem] text-paper/85 backdrop-blur-sm transition-[border-color,box-shadow,color] duration-300 hover:border-blue-400/50 hover:text-paper hover:shadow-[0_0_20px_rgba(59,130,246,0.3)] focus-visible:border-blue-400/60"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+              className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5"
+            >
+              <path d="M8 13V3M3.75 7.25 8 3l4.25 4.25" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Back to top
+          </a>
           <p className="t-meta text-muted">
             © {new Date().getFullYear()} {siteConfig.shortName}
             <span aria-hidden="true" className="mx-2.5 opacity-40">

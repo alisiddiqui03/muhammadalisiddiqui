@@ -205,7 +205,9 @@ export function Services() {
           </ul>
 
           {/* the piece (desktop split only; below lg it opens inline) */}
-          <div className="hidden lg:col-span-5 lg:block">
+          {/* Sticky at mid viewport, so the print stays across from whichever
+              word is active, from AI down to Commerce, and never clips. */}
+          <div className="hidden lg:sticky lg:top-[max(6.5rem,calc(50vh_-_14rem))] lg:col-span-5 lg:block lg:self-start">
             {/* A taped print of one of his projects, in the same paper-and-
                 tape language as the hero pins and the process scenes. Shown
                 whole at 4:3, the illustrations' own ratio, so nothing is sliced off. */}

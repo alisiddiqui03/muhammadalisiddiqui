@@ -176,7 +176,10 @@ function GuideBot() {
      form fields. A new line opens it again; tapping the robot reopens it. */
   const [collapsedFor, setCollapsedFor] = useState<string | null>(null);
   const [scrolling, setScrolling] = useState(false);
-  const collapsed = isMobile && awake && (scrolling || collapsedFor === line.id);
+  /* Phones, hero: the card starts folded (the robot shows its "•••" tag)
+     so it never covers the headline, intro or the hero CTAs; a tap opens it. */
+  const [heroOpened, setHeroOpened] = useState(false);
+  const collapsed = isMobile && awake && (scrolling || collapsedFor === line.id || (mode === "hero" && !heroOpened));
   const lineIdRef = useRef(line.id);
   useEffect(() => {
     lineIdRef.current = line.id;
@@ -482,6 +485,7 @@ function GuideBot() {
     if (collapsed) {
       setScrolling(false);
       setCollapsedFor(null);
+      setHeroOpened(true);
       return;
     }
     /* Floating (docked) robot: a tap opens the two way chat. In the hero

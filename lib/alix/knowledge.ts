@@ -51,7 +51,7 @@ export const FACTS = {
   role: me.role,
   location: siteConfig.location,
   working: personalFacts.find((f) => f.k === "Working")?.v ?? "Remote",
-  since: personalFacts.find((f) => f.k === "Designing since")?.v,
+  since: personalFacts.find((f) => f.k === "Building since")?.v,
   email: siteConfig.email,
   phone: siteConfig.phone.display,
   whatsapp: siteConfig.social.whatsapp,

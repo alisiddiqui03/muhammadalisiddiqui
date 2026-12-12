@@ -27,7 +27,7 @@ export function About() {
       id="about"
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className="section-y relative scroll-mt-24 overflow-hidden bg-paper"
+      className="section-y relative scroll-mt-24 overflow-clip bg-paper"
       aria-labelledby="about-heading"
     >
       {/* drawn texture */}
@@ -60,7 +60,9 @@ export function About() {
               500px viewport. Tracking it with `min()` follows the same curve
               instead of picking one breakpoint and being wrong either side:
               tight on a phone, capped once she stops growing. */}
-          <div className="relative min-h-[min(37rem,116vw)] lg:col-span-5 lg:min-h-[38rem]">
+          {/* Sticky on desktop: the portrait rides alongside the long right
+              column instead of leaving an empty gap under it. */}
+          <div className="relative min-h-[min(37rem,116vw)] lg:sticky lg:top-24 lg:col-span-5 lg:min-h-[38rem] lg:self-start">
             <PortraitCollage
               crop="frame"
               width="min(27rem,92%)"
@@ -122,7 +124,7 @@ export function About() {
                   <button
                     type="button"
                     onClick={openEnquiry}
-                    className="text-ink underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent"
+                    className="tap text-ink underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent"
                   >
                     Say hello
                   </button>

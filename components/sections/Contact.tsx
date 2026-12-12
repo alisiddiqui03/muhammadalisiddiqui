@@ -12,6 +12,7 @@ import { CollageElement } from "@/components/collage/CollageElement";
 import { PortraitCollage } from "@/components/collage/PortraitCollage";
 import { usePointer } from "@/components/collage/usePointer";
 import { GridPatch, Halftone, Plus, Scribble } from "@/components/collage/Marks";
+import { AmbientDepth } from "@/components/ui/AmbientDepth";
 
 /**
  * Contact.
@@ -35,6 +36,7 @@ export function Contact() {
       aria-labelledby="contact-heading"
     >
       {/* ---- collage bed: a third arrangement of the same library ---- */}
+      <AmbientDepth glow="top-left" />
       <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ x: drift }}>
         <GridPatch cell={30} className="absolute left-[3%] top-[8%] h-[30vw] w-[26vw] text-paper/[0.08]" />
         <Halftone gap={13} dot={2.2} className="absolute right-[7%] top-[10%] h-[15vw] w-[11vw] text-accent/35" />
