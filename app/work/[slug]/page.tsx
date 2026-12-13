@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { SubpageShell } from "@/components/seo/SubpageShell";
 import { BookCta, FitCta } from "@/components/seo/FitCta";
 import { ProofBar } from "@/components/seo/ProofBar";
+import Link from "next/link";
+import { NOTES } from "@/lib/seo/notes";
 import { Bluf, Breadcrumbs, BulletList, DataTableView, FaqList, MappingList, RelatedLinks, SectionTitle } from "@/components/seo/DetailBlocks";
 
 export const dynamicParams = false;
@@ -69,6 +71,18 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             <BulletList items={c.highlights} />
             {c.honestNote ? <p className="text-[0.92rem] leading-relaxed text-muted-ink">{c.honestNote}</p> : null}
           </section>
+
+          {NOTES.filter((x) => x.caseStudy === c.slug).map((x) => (
+            <Link
+              key={x.slug}
+              href={`/notes/${x.slug}`}
+              className="group block rounded-2xl border border-[var(--line-paper)] bg-frame p-5 transition-colors hover:border-accent sm:p-6"
+            >
+              <span className="t-label text-[0.6rem] text-accent">Engineering note</span>
+              <span className="mt-2 block text-[1.1rem] font-medium leading-snug text-ink group-hover:text-accent">{x.title}</span>
+              <span className="mt-1.5 block text-[0.92rem] leading-relaxed text-muted-ink">{x.dek}</span>
+            </Link>
+          ))}
 
           <section aria-labelledby="adapt" className="space-y-5">
             <SectionTitle id="adapt">Where this architecture transfers</SectionTitle>

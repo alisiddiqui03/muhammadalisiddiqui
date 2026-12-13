@@ -68,7 +68,7 @@ export function Header({ base = "" }: { base?: string }) {
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
                   <a
-                    href={`${base}${item.href}`}
+                    href={item.href.startsWith("/") ? item.href : `${base}${item.href}`}
                     className="group relative inline-block py-1 text-[0.92rem] tracking-[-0.01em] text-ink/70 transition-all duration-300 hover:translate-x-[2px] hover:text-ink"
                   >
                     {item.label}

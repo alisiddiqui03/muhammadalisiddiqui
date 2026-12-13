@@ -2,6 +2,7 @@ import { me, siteConfig, siteUrl, shareImage, socialLinks } from "@/lib/site";
 import { OWNER_STATED } from "@/lib/alix/fitProfile";
 import { CASE_STUDIES, SOLUTIONS, type CaseStudy, type Faq, type Solution } from "./catalog";
 import { allPublicRepos, type ProofLink } from "@/lib/proof";
+import { NOTES, noteWordCount, type Note } from "./notes";
 
 /* ==========================================================================
    JSON-LD knowledge graph. One Person and one ProfessionalService with an
@@ -196,6 +197,72 @@ export function indexGraph(kind: "solutions" | "work") {
       breadcrumbNode(url, [
         { name: "Home", path: "/" },
         { name: kind === "solutions" ? "Solutions" : "Case studies", path: `/${kind}` },
+      ]),
+    ],
+  };
+}
+
+/* ------------------------------------------------------------ notes */
+
+export function notesIndexGraph() {
+  const url = abs("/notes");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#collection`,
+        url,
+        name: "Engineering Notes",
+        description: "Architecture breakdowns from shipped production systems by M Ali Siddiqui.",
+        author: { "@id": PERSON_ID },
+        isPartOf: { "@id": WEBSITE_ID },
+        hasPart: NOTES.map((n) => ({ "@id": `${abs(`/notes/${n.slug}`)}#article` })),
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: NOTES.map((n, i) => ({ "@type": "ListItem", position: i + 1, name: n.title, url: abs(`/notes/${n.slug}`) })),
+        },
+      },
+      breadcrumbNode(url, [
+        { name: "Home", path: "/" },
+        { name: "Notes", path: "/notes" },
+      ]),
+    ],
+  };
+}
+
+export function noteGraph(n: Note) {
+  const url = abs(`/notes/${n.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": `${url}#article`,
+        headline: n.title,
+        description: n.metaDescription,
+        abstract: n.bluf,
+        url,
+        mainEntityOfPage: url,
+        datePublished: n.published,
+        dateModified: n.modified,
+        inLanguage: "en",
+        articleSection: n.topic,
+        keywords: n.keywords.join(", "),
+        wordCount: noteWordCount(n),
+        proficiencyLevel: "Expert",
+        author: { "@id": PERSON_ID },
+        publisher: { "@id": PERSON_ID },
+        image: abs(shareImage.src),
+        isPartOf: { "@id": `${abs("/notes")}#collection` },
+        about: { "@id": `${abs(`/work/${n.caseStudy}`)}#app` },
+        mentions: [{ "@id": `${abs(`/solutions/${n.solution}`)}#service` }],
+      },
+      faqNode(url, n.faqs),
+      breadcrumbNode(url, [
+        { name: "Home", path: "/" },
+        { name: "Notes", path: "/notes" },
+        { name: n.title, path: `/notes/${n.slug}` },
       ]),
     ],
   };

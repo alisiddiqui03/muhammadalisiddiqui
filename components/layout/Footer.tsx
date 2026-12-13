@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { me, siteConfig, socialLinks } from "@/lib/site";
 import { CASE_STUDIES, SOLUTIONS } from "@/lib/seo/catalog";
+import { NOTES } from "@/lib/seo/notes";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { DotTrail, Halftone, InkArrow, Plus } from "@/components/collage/Marks";
@@ -35,8 +36,8 @@ export function Footer() {
         </p>
         <p className="note note-ink mt-4">{me.platforms.join(" / ")}</p>
 
-        {/* Crawlable paths to every solution and case study page. */}
-        <nav aria-label="Solutions and case studies" className="mt-[clamp(2.5rem,6vh,4rem)] grid grid-cols-1 gap-8 sm:grid-cols-2">
+        {/* Crawlable paths to every solution, case study and note. */}
+        <nav aria-label="Solutions, case studies and notes" className="mt-[clamp(2.5rem,6vh,4rem)] grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <p className="t-label text-paper/45">
               <Link href="/solutions" className="transition-colors hover:text-paper">Solutions</Link>
@@ -60,6 +61,20 @@ export function Footer() {
                 <li key={c.slug}>
                   <AnimatedLink href={`/work/${c.slug}`} className="text-[0.98rem] text-paper/80">
                     {c.title}
+                  </AnimatedLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="t-label text-paper/45">
+              <Link href="/notes" className="transition-colors hover:text-paper">Notes</Link>
+            </p>
+            <ul className="mt-3 space-y-1.5">
+              {NOTES.map((n) => (
+                <li key={n.slug}>
+                  <AnimatedLink href={`/notes/${n.slug}`} className="text-[0.98rem] text-paper/80">
+                    {n.title}
                   </AnimatedLink>
                 </li>
               ))}

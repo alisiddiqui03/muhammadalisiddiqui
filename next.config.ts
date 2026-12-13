@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
       { source: "/work/atcare", destination: "/work/atcare-telemedicine", permanent: true },
       { source: "/work/teztar", destination: "/work/teztar-delivery", permanent: true },
       { source: "/work/alix", destination: "/work/alix-ai-agent", permanent: true },
+      /* TezTar is React Native, so its note's slug does not say Flutter. */
+      {
+        source: "/notes/three-role-delivery-app-architecture-flutter",
+        destination: "/notes/three-role-delivery-app-architecture",
+        permanent: true,
+      },
     ];
   },
 };

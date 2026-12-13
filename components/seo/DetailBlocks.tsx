@@ -6,13 +6,13 @@ import { ProofLinks } from "@/components/proof/ProofLinks";
    piece is plain semantic HTML (nav, table, dl, details) so search engines
    and AI answer engines can extract it without running scripts. */
 
-export function Breadcrumbs({ trail }: { trail: Array<{ name: string; href?: string }> }) {
+export function Breadcrumbs({ trail, sep = "›" }: { trail: Array<{ name: string; href?: string }>; sep?: string }) {
   return (
     <nav aria-label="Breadcrumb" className="t-label text-[0.62rem] text-muted-ink">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {trail.map((t, i) => (
           <li key={t.name} className="flex items-center gap-2">
-            {i > 0 ? <span aria-hidden="true">›</span> : null}
+            {i > 0 ? <span aria-hidden="true">{sep}</span> : null}
             {t.href ? (
               <a href={t.href} className="tap transition-colors hover:text-ink">
                 {t.name}
@@ -29,10 +29,10 @@ export function Breadcrumbs({ trail }: { trail: Array<{ name: string; href?: str
   );
 }
 
-export function Bluf({ text }: { text: string }) {
+export function Bluf({ text, label = "Bottom line" }: { text: string; label?: string }) {
   return (
-    <section aria-label="Bottom line" className="rounded-2xl border border-[var(--line-paper)] bg-frame p-5 sm:p-7">
-      <p className="t-label text-[0.6rem] text-accent">Bottom line</p>
+    <section aria-label={label} className="rounded-2xl border border-[var(--line-paper)] bg-frame p-5 sm:p-7">
+      <p className="t-label text-[0.6rem] text-accent">{label}</p>
       <p className="mt-2 text-[clamp(1.05rem,1.6vw,1.3rem)] leading-relaxed tracking-[-0.01em] text-ink">{text}</p>
     </section>
   );

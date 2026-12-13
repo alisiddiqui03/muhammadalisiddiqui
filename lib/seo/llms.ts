@@ -1,6 +1,7 @@
 import { me, siteConfig, siteUrl, socialLinks } from "@/lib/site";
 import { OWNER_STATED } from "@/lib/alix/fitProfile";
 import { CASE_STUDIES, ENGAGEMENTS, SOLUTIONS, type DataTable } from "./catalog";
+import { NOTES } from "./notes";
 import { allPublicRepos, type ProofLink } from "@/lib/proof";
 import { DF_REVIEW } from "@/lib/proofWall";
 
@@ -46,6 +47,9 @@ export function llmsIndex(): string {
     "",
     "## Case studies",
     ...CASE_STUDIES.map((c) => `* [${c.title}](${url(`/work/${c.slug}`)}): ${c.category}`),
+    "",
+    "## Engineering Notes & Technical Teardowns",
+    ...NOTES.map((n) => `* [${n.title}](${url(`/notes/${n.slug}`)}): ${n.bluf}`),
     "",
     "## Verified client review",
     ...clientReview(),
@@ -117,6 +121,27 @@ export function llmsFull(): string {
     if (s.honestNote) out.push("", s.honestNote);
     out.push("", "### New industries", ...s.adaptability.map((m) => `* ${m.niche}: ${m.mapsTo}`), "", "### FAQ");
     for (const f of s.faqs) out.push(`**${f.q}**`, f.a, "");
+  }
+  out.push("## Engineering Notes & Technical Teardowns", "");
+  for (const n of NOTES) {
+    out.push(
+      `### ${n.title}`,
+      `URL: ${url(`/notes/${n.slug}`)}`,
+      `Topic: ${n.topic}. Published ${n.published}. Related case study: ${url(`/work/${n.caseStudy}`)}`,
+      "",
+      `Direct answer: ${n.bluf}`,
+      "",
+      `Sources: ${n.grounding}`,
+      "",
+      `#### ${n.table.caption}`,
+      ...table(n.table),
+      "",
+      "#### Key points",
+      ...n.sections.map((s) => `* ${s.heading}: ${s.paragraphs[0]}`),
+      "",
+      "#### FAQ",
+    );
+    for (const f of n.faqs) out.push(`**${f.q}**`, f.a, "");
   }
   for (const c of CASE_STUDIES) {
     out.push(`## Case study: ${c.title}`, `URL: ${url(`/work/${c.slug}`)}`, `Category: ${c.category}. Platform: ${c.operatingSystem}. Stack: ${c.stack.join(", ")}.`, "", c.bluf, "", `### ${c.table.caption}`, ...table(c.table), "", "### What shipped", ...c.highlights.map((h) => `* ${h}`));
