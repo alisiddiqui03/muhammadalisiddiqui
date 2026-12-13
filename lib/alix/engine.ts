@@ -267,7 +267,7 @@ function similarTo(t: string, kind: Kind, ai: boolean): ScopeCard["similar"] {
   if (/\b(delivery|riders?|drivers?|courier|food)\b/.test(t)) return pick("teztar");
   if (/\b(vendors?|events?|local|nearby|food trucks?)\b/.test(t)) return pick("vendrville");
   if (/\b(fantasy|sports?|tournaments?)\b/.test(t)) return pick("sports-fantasy");
-  if (/\b(travel\w*|trips?|tours?)\b/.test(t)) return pick("traveling");
+  if (/\b(travel\w*|trips?|tours?)\b/.test(t)) return pick("trippy");
   if (/\b(salon|beauty|parlou?r|booking)\b/.test(t)) return pick("beauty-parlour");
   if (kind === "mobile") return pick("md-scents");
   if (kind === "ecommerce") return pick("trenndi");

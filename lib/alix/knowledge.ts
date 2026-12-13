@@ -1,7 +1,7 @@
 import { projects } from "@/data/projects";
 import { experience } from "@/data/experience";
 import { me, siteConfig, specialties, tools, personalFacts } from "@/lib/site";
-import { CASE_STUDIES, SOLUTIONS, type CaseStudy } from "@/lib/seo/catalog";
+import { CASE_STUDIES, ENGAGEMENTS, SOLUTIONS, type CaseStudy } from "@/lib/seo/catalog";
 import { OWNER_STATED } from "./fitProfile";
 
 /* ==========================================================================
@@ -34,7 +34,7 @@ export const KNOWN_PROJECTS: KnownProject[] = projects.map((p) => ({
     p.links.live ? "live website" : null,
     p.links.playStore ? "Google Play" : null,
     p.links.appStore ? "App Store" : null,
-    p.links.github ? "GitHub" : null,
+    p.repos?.some((r) => r.public) ? "GitHub" : null,
   ].filter((l): l is string => Boolean(l)),
   featured: p.featured,
 }));
@@ -70,7 +70,7 @@ export function findProject(text: string): KnownProject | null {
     const first = full.split(" ")[0];
     const slugWords = p.slug.replace(/-/g, " ");
     if (t.includes(` ${full} `) || t.includes(` ${slugWords} `)) return p;
-    if (first.length >= 5 && !["ecommerce", "sports", "traveling", "smoothies"].includes(first) && t.includes(` ${first} `)) return p;
+    if (first.length >= 5 && !["ecommerce", "sports", "smoothies"].includes(first) && t.includes(` ${first} `)) return p;
   }
   return null;
 }
@@ -88,6 +88,7 @@ export function knowledgePrompt(): string {
       person: FACTS,
       solutions: SOLUTIONS.map((x) => ({ name: x.title, url: `/solutions/${x.slug}`, summary: x.bluf, note: x.honestNote })),
       caseStudies: CASE_STUDIES.map((x) => ({ name: x.title, url: `/work/${x.slug}`, summary: x.bluf, highlights: x.highlights })),
+      waysToWorkTogether: ENGAGEMENTS.map((x) => ({ name: x.name, summary: x.promise, bestFor: x.bestFor, includes: x.includes })),
       projects: KNOWN_PROJECTS.map(({ name, category, summary, features, tech, links }) => ({
         name,
         category,

@@ -50,6 +50,7 @@ const SECTION_IDS: Array<[string, GuideSection]> = [
   ["experience", "experience"],
   ["skills", "skills"],
   ["process", "process"],
+  ["proof", "proof"],
   ["faq", "faq"],
   ["contact", "contact"],
 ];
@@ -138,8 +139,19 @@ export function AiGuideBot() {
 }
 
 function GuideBot() {
-  const { activeSection, setActiveSection, processStep, setProcessStep, projectFocus, heroSlot, chatOpen, openChat, consultationBooked } =
-    useAiGuide();
+  const {
+    activeSection,
+    setActiveSection,
+    processStep,
+    setProcessStep,
+    projectFocus,
+    heroSlot,
+    chatOpen,
+    openChat,
+    consultationBooked,
+    mediaAudible,
+    setMediaAudible,
+  } = useAiGuide();
   const { open: modalOpen } = useModals();
   const reduce = useSafeReducedMotion();
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
@@ -432,7 +444,8 @@ function GuideBot() {
     synth.speak(u);
   }, []);
 
-  const voiceOn = supported && awake && !muted && !minimized && !hidden;
+  /* A page video with sound on (Proof Wall) silences the voice outright. */
+  const voiceOn = supported && awake && !muted && !minimized && !hidden && !mediaAudible;
 
   /* Rapid changes (fast scrolling, sweeping across project rows) cancel at
      once and only speak the line that settles for a moment. */
@@ -539,7 +552,11 @@ function GuideBot() {
       supported={supported}
       muted={muted}
       paused={paused}
-      onMute={() => setMuted((m) => !m)}
+      onMute={() => {
+        /* Turning the voice on hands audio back to Alix: mute the video. */
+        if (muted && mediaAudible) setMediaAudible(false);
+        setMuted((m) => !m);
+      }}
       onPause={() => setPaused((p) => !p)}
       onMinimize={() => setMin(true)}
     />

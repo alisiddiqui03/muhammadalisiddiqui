@@ -95,7 +95,13 @@ export function AlixChatDrawer() {
   const [busy, setBusy] = useState(false);
   /* The tab lives in the guide context so outside triggers (the welcome
      bubble, the hero pill) can open the drawer straight onto Fit. */
-  const { chatTab: tab, setChatTab: setTab, fitPrefill } = useAiGuide();
+  const { chatTab: tab, setChatTab: setTab, fitPrefill, mediaAudible } = useAiGuide();
+  const mediaRef = useRef(mediaAudible);
+  useEffect(() => {
+    mediaRef.current = mediaAudible;
+    /* The testimonial was unmuted while a reply was being read: stop it. */
+    if (mediaAudible && typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, [mediaAudible]);
   const router = useRouter();
   const [voiceReply, setVoiceReply] = useState(false);
   const [listening, setListening] = useState(false);
@@ -129,7 +135,7 @@ export function AlixChatDrawer() {
   }, [messages, busy, chatOpen, reduce]);
 
   const speak = useCallback((text: string) => {
-    if (!voiceRef.current || !("speechSynthesis" in window)) return;
+    if (!voiceRef.current || mediaRef.current || !("speechSynthesis" in window)) return;
     const synth = window.speechSynthesis;
     synth.cancel();
     const u = new SpeechSynthesisUtterance(speakable(text));

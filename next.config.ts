@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
      */
     qualities: [58, 62, 70, 72, 74, 75, 80, 82, 84, 86, 88, 92],
   },
+  /* Short case study URLs people type or link to. */
+  async redirects() {
+    return [
+      { source: "/work/atcare", destination: "/work/atcare-telemedicine", permanent: true },
+      { source: "/work/teztar", destination: "/work/teztar-delivery", permanent: true },
+      { source: "/work/alix", destination: "/work/alix-ai-agent", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

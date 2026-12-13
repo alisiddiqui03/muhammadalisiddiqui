@@ -15,6 +15,9 @@ import { prettyUrl, cx } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { ArrowUpRight } from "@/components/ui/Arrow";
 import { PortfolioViewToggle, type ViewMode } from "./PortfolioViewToggle";
+import { ProofLinks } from "@/components/proof/ProofLinks";
+import { SocialIcon } from "@/components/ui/SocialIcon";
+import { PROJECT_TO_CASE } from "@/lib/seo/catalog";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -378,10 +381,24 @@ export function PortfolioViewer({
                   rel="noopener noreferrer"
                   className="lg-btn lg-btn-ghost group/cta inline-flex h-[2.9rem] items-center gap-2.5 px-6 text-[0.88rem]"
                 >
+                  {l.url.includes("github.com") ? (
+                    <SocialIcon name="github" className="relative z-10 h-3.5 w-3.5" />
+                  ) : null}
                   <span className="relative z-10">{l.label}</span>
                   <ArrowUpRight className="relative z-10 h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
                 </a>
               ))}
+
+              {/* Case study and the honest status pill (NDA or private code). */}
+              <ProofLinks
+                links={[]}
+                status={project.status}
+                caseHref={PROJECT_TO_CASE[project.slug] ? `/work/${PROJECT_TO_CASE[project.slug]}` : undefined}
+                tone="dark"
+                size="sm"
+                label={`${project.name} status and case study`}
+                className="justify-center"
+              />
 
               {/* thumb-friendly prev/next for touch */}
               <div className={cx("items-center gap-2 md:hidden", total > 1 ? "flex" : "hidden")}>

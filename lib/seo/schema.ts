@@ -1,6 +1,7 @@
 import { me, siteConfig, siteUrl, shareImage, socialLinks } from "@/lib/site";
 import { OWNER_STATED } from "@/lib/alix/fitProfile";
 import { CASE_STUDIES, SOLUTIONS, type CaseStudy, type Faq, type Solution } from "./catalog";
+import { allPublicRepos, type ProofLink } from "@/lib/proof";
 
 /* ==========================================================================
    JSON-LD knowledge graph. One Person and one ProfessionalService with an
@@ -40,6 +41,8 @@ export function siteGraph() {
         alumniOf: { "@type": "CollegeOrUniversity", name: "University of Catania" },
         hasCredential: OWNER_STATED.education.map((e) => ({ "@type": "EducationalOccupationalCredential", name: e })),
         sameAs: socialLinks.map((l) => l.href),
+        /* Public source code Ali authored: verifiable, openable proof. */
+        subjectOf: allPublicRepos().map((r) => ({ "@id": `${r.url}#code` })),
         knowsAbout: [
           "AI agents", "Retrieval augmented generation", "LLM integration", "Workflow automation", "Flutter",
           "Hybrid mobile app development", "iOS", "Android", "Next.js", "React", "TypeScript", "Node.js", "Python",
@@ -72,7 +75,22 @@ export function siteGraph() {
         },
       },
       ...SOLUTIONS.map(serviceNode),
+      ...allPublicRepos().map((r) => codeNode(r)),
     ],
+  };
+}
+
+/** A public repository as SoftwareSourceCode, authored by Ali. */
+function codeNode(r: ProofLink, appId?: string) {
+  return {
+    "@type": "SoftwareSourceCode",
+    "@id": `${r.url}#code`,
+    name: r.project ?? r.label,
+    codeRepository: r.url,
+    url: r.url,
+    ...(r.language ? { programmingLanguage: r.language } : {}),
+    author: { "@id": PERSON_ID },
+    ...(appId ? { targetProduct: { "@id": appId } } : {}),
   };
 }
 
@@ -124,7 +142,8 @@ export function solutionGraph(s: Solution) {
 
 export function caseStudyGraph(c: CaseStudy) {
   const url = abs(`/work/${c.slug}`);
-  const store = c.links.find((l) => /play\.google|apps\.apple/.test(l.url));
+  const store = c.links.find((l) => l.kind === "play" || l.kind === "ios" || l.kind === "live");
+  const repos = c.links.filter((l) => l.kind === "github");
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -137,6 +156,7 @@ export function caseStudyGraph(c: CaseStudy) {
         operatingSystem: c.operatingSystem,
         url: store?.url ?? url,
         ...(c.links.length ? { sameAs: c.links.map((l) => l.url) } : {}),
+        ...(repos.length ? { subjectOf: repos.map((r) => ({ "@id": `${r.url}#code` })) } : {}),
         author: { "@id": PERSON_ID },
         creator: { "@id": PERSON_ID },
         keywords: c.keywords.join(", "),
@@ -151,6 +171,7 @@ export function caseStudyGraph(c: CaseStudy) {
         about: { "@id": `${url}#app` },
         image: abs(shareImage.src),
       },
+      ...repos.map((r) => codeNode(r, `${url}#app`)),
       faqNode(url, c.faqs),
       breadcrumbNode(url, [
         { name: "Home", path: "/" },

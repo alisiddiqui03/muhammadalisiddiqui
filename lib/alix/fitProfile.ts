@@ -108,7 +108,7 @@ export const KNOWN_DOMAINS: Array<{ id: string; label: string; signals: string[]
   { id: "health", label: "telemedicine", signals: ["telemedicine", "telehealth", "doctor", "patient", "clinic", "medical", "healthcare", "health"], proof: "AtCare, patient and provider telemedicine apps with Agora video and AI clinical notes" },
   { id: "crm", label: "CRM and SaaS", signals: ["crm", "saas", "b2b", "lead management", "pipeline", "admin panel", "back office", "erp", "dashboard"], proof: "CRM and SaaS dashboards, one of his three focus areas" },
   { id: "booking", label: "bookings and services", signals: ["booking", "appointment", "salon", "beauty", "reservation", "scheduling"], proof: "a Flutter booking app for beauty services with Stripe and PayPal" },
-  { id: "travel", label: "travel", signals: ["travel", "tour", "trip", "hotel", "tourism"], proof: "a Flutter travel booking app with location tracking" },
+  { id: "travel", label: "travel", signals: ["travel", "tour", "trip", "hotel", "tourism"], proof: "Trippy, a Flutter travel and booking app with location tracking" },
   { id: "sports", label: "sports and gaming", signals: ["fantasy", "sports", "tournament", "league"], proof: "a fantasy sports app with wallet and live scoring" },
   { id: "local", label: "local discovery", signals: ["vendor", "vendors", "events", "nearby", "local businesses", "food truck"], proof: "VendrVille, for local vendors and events" },
   { id: "automotive_web", label: "automotive websites", signals: ["car detailing", "auto detailing", "car parts", "auto parts"], proof: "DF Detailing and a car parts ecommerce store (web)" },

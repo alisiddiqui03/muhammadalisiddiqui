@@ -1,5 +1,6 @@
 import type { DataTable, Faq, Mapping, Proof } from "@/lib/seo/catalog";
 import { CASE_STUDIES, SOLUTIONS } from "@/lib/seo/catalog";
+import { ProofLinks } from "@/components/proof/ProofLinks";
 
 /* Server rendered building blocks for solution and case study pages. Every
    piece is plain semantic HTML (nav, table, dl, details) so search engines
@@ -85,7 +86,7 @@ export function ProofList({ items }: { items: Proof[] }) {
   return (
     <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {items.map((p) => (
-        <li key={p.name} className="rounded-2xl border border-[var(--line-paper)] p-5">
+        <li key={p.name} className="flex flex-col rounded-2xl border border-[var(--line-paper)] p-5">
           <p className="font-medium text-ink">
             {p.href ? (
               <a href={p.href} className="underline decoration-accent/50 underline-offset-4 transition-colors hover:text-accent">
@@ -96,6 +97,13 @@ export function ProofList({ items }: { items: Proof[] }) {
             )}
           </p>
           <p className="mt-1.5 text-[0.92rem] leading-relaxed text-muted-ink">{p.detail}</p>
+          <ProofLinks
+            links={p.links ?? []}
+            status={p.status}
+            size="sm"
+            label={`${p.name} proof links`}
+            className="mt-auto pt-4"
+          />
         </li>
       ))}
     </ul>

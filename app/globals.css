@@ -1565,3 +1565,8 @@ html[data-theme="dark"] .aura-blend {
   border-bottom: 1px solid rgba(244, 241, 234, 0.08);
   background-position: left bottom, right bottom;
 }
+
+/* Proof Wall: the emerald "verified" pill stays readable on the dark theme. */
+html[data-theme="dark"] .proof-verified {
+  color: #34d399;
+}

@@ -1,6 +1,21 @@
 import { me, siteConfig, siteUrl, socialLinks } from "@/lib/site";
 import { OWNER_STATED } from "@/lib/alix/fitProfile";
-import { CASE_STUDIES, SOLUTIONS, type DataTable } from "./catalog";
+import { CASE_STUDIES, ENGAGEMENTS, SOLUTIONS, type DataTable } from "./catalog";
+import { allPublicRepos, type ProofLink } from "@/lib/proof";
+import { DF_REVIEW } from "@/lib/proofWall";
+
+/** The verified client review, cited the same way in both files. */
+const clientReview = () => [
+  `* ${DF_REVIEW.project} (${DF_REVIEW.live}), video review by the ${DF_REVIEW.attribution.split(" · ")[0].toLowerCase()}: "${DF_REVIEW.quote}"`,
+  `* Video: ${url(DF_REVIEW.video)}`,
+];
+
+/** "Google Play: https://…", "GitHub Source: https://…". */
+const linkLine = (l: ProofLink) => `${l.label}: ${l.url}`;
+
+/** Public code, listed once so assistants can open and verify it. */
+const sourceCode = () =>
+  allPublicRepos().map((r) => `* [${r.project ?? r.label}](${r.url})${r.language ? `: ${r.language}` : ""}`);
 
 /* llms.txt (index) and llms-full.txt (reference), generated from the same
    catalog as the pages so they never drift. Plain markdown, no dashes in
@@ -32,6 +47,16 @@ export function llmsIndex(): string {
     "## Case studies",
     ...CASE_STUDIES.map((c) => `* [${c.title}](${url(`/work/${c.slug}`)}): ${c.category}`),
     "",
+    "## Verified client review",
+    ...clientReview(),
+    "",
+    "## Ways to work together",
+    ...ENGAGEMENTS.map((e) => `* ${e.name}: ${e.promise} Best for: ${e.bestFor.toLowerCase()}.`),
+    "* Pricing is never published: scope and quote are confirmed on a call.",
+    "",
+    "## Public source code",
+    ...sourceCode(),
+    "",
     "## Talk to Ali",
     `* Alix, the on site AI assistant, runs a free JD and project brief fit check, a scope estimate and call booking on ${url("/")} (open "Ask Alix").`,
     ...contact(),
@@ -62,17 +87,43 @@ export function llmsFull(): string {
     "## Contact",
     ...contact(),
     "",
+    "## Verified client review",
+    ...clientReview(),
+    "",
+    "## Public source code",
+    ...sourceCode(),
+    "",
+    "## Ways to work together",
+    "",
   ];
+  for (const e of ENGAGEMENTS) {
+    out.push(
+      `### ${e.name}`,
+      e.promise,
+      `Best for: ${e.bestFor}.`,
+      "Includes:",
+      ...e.includes.map((x) => `* ${x}`),
+      `Proof: ${e.proof.map((p) => (p.href ? `[${p.name}](${p.href.startsWith("/") ? url(p.href) : p.href})` : p.name)).join("; ")}.`,
+      `More: ${url(e.learnMore.href)}`,
+      "",
+    );
+  }
   for (const s of SOLUTIONS) {
     out.push(`## Solution: ${s.title}`, `URL: ${url(`/solutions/${s.slug}`)}`, "", s.bluf, "", `### ${s.table.caption}`, ...table(s.table), "", "### Shipped proof");
-    out.push(...s.proof.map((p) => `* ${p.name}: ${p.detail}`));
+    for (const p of s.proof) {
+      const extra = [...(p.links ?? []).map(linkLine), ...(p.status ? [p.status] : [])];
+      out.push(`* ${p.name}: ${p.detail}${extra.length ? ` (${extra.join("; ")})` : ""}`);
+    }
     if (s.honestNote) out.push("", s.honestNote);
     out.push("", "### New industries", ...s.adaptability.map((m) => `* ${m.niche}: ${m.mapsTo}`), "", "### FAQ");
     for (const f of s.faqs) out.push(`**${f.q}**`, f.a, "");
   }
   for (const c of CASE_STUDIES) {
     out.push(`## Case study: ${c.title}`, `URL: ${url(`/work/${c.slug}`)}`, `Category: ${c.category}. Platform: ${c.operatingSystem}. Stack: ${c.stack.join(", ")}.`, "", c.bluf, "", `### ${c.table.caption}`, ...table(c.table), "", "### What shipped", ...c.highlights.map((h) => `* ${h}`));
-    if (c.links.length) out.push("", ...c.links.map((l) => `* ${l.label}: ${l.url}`));
+    if (c.links.length || c.status) {
+      out.push("", "### Verifiable proof and links", ...c.links.map((l) => `* ${linkLine(l)}`));
+      if (c.status) out.push(`* Status: ${c.status}`);
+    }
     if (c.honestNote) out.push("", c.honestNote);
     out.push("", "### FAQ");
     for (const f of c.faqs) out.push(`**${f.q}**`, f.a, "");

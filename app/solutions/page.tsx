@@ -4,6 +4,7 @@ import { pageMeta } from "@/lib/seo/meta";
 import { JsonLd } from "@/components/JsonLd";
 import { SubpageShell } from "@/components/seo/SubpageShell";
 import { Breadcrumbs } from "@/components/seo/DetailBlocks";
+import { WaysToWorkTracks } from "@/components/sections/WaysToWork";
 
 export const metadata = pageMeta({
   title: "Solutions: AI Agents, Mobile Apps, Web, CRM & Marketplaces | Ali Siddiqui",
@@ -33,6 +34,16 @@ export default function SolutionsIndex() {
               </li>
             ))}
           </ul>
+
+          <section aria-labelledby="engage" className="space-y-5 pt-6">
+            <h2 id="engage" className="text-[clamp(1.5rem,2.6vw,2.2rem)] font-medium leading-tight tracking-[-0.03em] text-ink">
+              Ways to work together
+            </h2>
+            <p className="max-w-[44rem] text-[0.98rem] leading-relaxed text-muted-ink">
+              Every solution above is delivered through one of three engagement tracks. Pick the closest and run a Fit / Brief Check; scope and quote are confirmed on a call.
+            </p>
+            <WaysToWorkTracks />
+          </section>
         </div>
       </div>
     </SubpageShell>

@@ -34,6 +34,7 @@ export type GuideSection =
   | "experience"
   | "skills"
   | "process"
+  | "proof"
   | "faq"
   | "contact";
 
@@ -89,6 +90,12 @@ export const SECTION_LINES: Record<GuideSection, GuideLine> = {
   process: {
     id: "process:0",
     text: "It starts with clarity: your goals and scope, mapped before any code.",
+    pose: "present",
+    chips: [TALK],
+  },
+  proof: {
+    id: "proof",
+    text: "Real proof: a client's video review, brand reactions and shipped apps. Unmute the video to hear it.",
     pose: "present",
     chips: [TALK],
   },
@@ -208,6 +215,10 @@ type GuideApi = {
   /** A call was booked this session: the status line says so. */
   consultationBooked: boolean;
   markBooked: () => void;
+  /** A page video is playing with sound (the Proof Wall testimonial). While
+      true, Alix stays silent so two audio streams never overlap. */
+  mediaAudible: boolean;
+  setMediaAudible: (v: boolean) => void;
 };
 
 export type ChatTab = "chat" | "fit";
@@ -225,6 +236,7 @@ const LEAVE_DELAY = 600;
 export function AiGuideProvider({ children }: { children: React.ReactNode }) {
   const [activeSection, setActiveSection] = useState<GuideSection>("hero");
   const [processStep, setProcessStepState] = useState(0);
+  const [mediaAudible, setMediaAudible] = useState(false);
   const setProcessStep = useCallback((i: number) => {
     setProcessStepState((prev) => (prev === i ? prev : Math.max(0, Math.min(PROCESS_LINES.length - 1, i))));
   }, []);
@@ -311,6 +323,8 @@ export function AiGuideProvider({ children }: { children: React.ReactNode }) {
       chatStart,
       consultationBooked,
       markBooked,
+      mediaAudible,
+      setMediaAudible,
     }),
     [
       activeSection,
@@ -329,6 +343,7 @@ export function AiGuideProvider({ children }: { children: React.ReactNode }) {
       chatStart,
       consultationBooked,
       markBooked,
+      mediaAudible,
     ],
   );
 

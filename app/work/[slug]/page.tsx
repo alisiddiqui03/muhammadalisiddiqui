@@ -5,6 +5,7 @@ import { pageMeta } from "@/lib/seo/meta";
 import { JsonLd } from "@/components/JsonLd";
 import { SubpageShell } from "@/components/seo/SubpageShell";
 import { BookCta, FitCta } from "@/components/seo/FitCta";
+import { ProofBar } from "@/components/seo/ProofBar";
 import { Bluf, Breadcrumbs, BulletList, DataTableView, FaqList, MappingList, RelatedLinks, SectionTitle } from "@/components/seo/DetailBlocks";
 
 export const dynamicParams = false;
@@ -35,6 +36,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             <span className="sticker sticker-lime">{c.category}</span>
             <h1 className="text-[clamp(2.1rem,5.4vw,4.2rem)] font-medium leading-[1.04] tracking-[-0.045em] text-ink">{c.title}</h1>
             <Bluf text={c.bluf} />
+            <ProofBar links={c.links} status={c.status} />
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <dt className="t-label text-[0.6rem] text-muted-ink">Platform</dt>
@@ -54,11 +56,6 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             <div className="flex flex-wrap gap-3">
               <FitCta brief={c.fitBrief} label="Check Fit for a Similar Build" />
               <BookCta />
-              {c.links.map((l) => (
-                <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/20 px-6 text-[0.95rem] font-medium text-ink transition-colors hover:border-accent">
-                  {l.label} <span aria-hidden="true">↗</span>
-                </a>
-              ))}
             </div>
           </header>
 

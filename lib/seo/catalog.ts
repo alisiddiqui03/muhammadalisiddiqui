@@ -15,9 +15,22 @@
    House style: no dash characters in any visible string (URL slugs aside).
    ========================================================================== */
 
+import { projectProof, projects } from "@/data/projects";
+import { NDA_STATUS, REPOS, openRepos, proofStatus, type ProofLink } from "@/lib/proof";
+import { siteUrl } from "@/lib/site";
+
 export type Faq = { q: string; a: string };
 export type DataTable = { caption: string; columns: string[]; rows: string[][] };
-export type Proof = { name: string; detail: string; href?: string };
+export type Proof = {
+  name: string;
+  detail: string;
+  /** Internal case study page. */
+  href?: string;
+  /** Openable proof: live site, stores, public repositories. */
+  links?: ProofLink[];
+  /** Honest status pill when code or internals cannot be shown. */
+  status?: string;
+};
 export type Mapping = { niche: string; mapsTo: string };
 
 export type Solution = {
@@ -60,14 +73,33 @@ export type CaseStudy = {
   highlights: string[];
   adaptability: Mapping[];
   honestNote?: string;
-  links: Array<{ label: string; url: string }>;
+  /** Openable proof shown in the "Verifiable Proof & Links" bar. */
+  links: ProofLink[];
+  /** NDA or private code status pill, when one applies. */
+  status?: string;
   faqs: Faq[];
   related: { solutions: string[]; work: string[] };
   fitBrief: string;
 };
 
-const PLAY_QUANTIVA = "https://play.google.com/store/apps/details?id=com.quantivahq";
-const IOS_QUANTIVA = "https://apps.apple.com/us/app/quantiva-hq/id6762023500";
+/** Links and status for a portfolio project, straight from data/projects.ts. */
+function fromProject(slug: string): { links: ProofLink[]; status?: string } {
+  const p = projects.find((x) => x.slug === slug);
+  if (!p) throw new Error(`catalog: unknown project ${slug}`);
+  return { links: projectProof(p), status: proofStatus(p) };
+}
+
+const ALIX_LINKS: ProofLink[] = [
+  { kind: "live", label: "Live Site", url: siteUrl },
+  ...openRepos(REPOS.alix),
+];
+const ATCARE = { status: NDA_STATUS };
+/* One canonical travel app: Trippy (formerly listed as "Traveling App"). */
+const TRIPPY: Proof = {
+  name: "Trippy",
+  detail: "Flutter travel and booking app: browse and book travel packages, pay in app and track destinations on a map.",
+  ...fromProject("trippy"),
+};
 
 /* ================================================================ SOLUTIONS */
 
@@ -95,9 +127,9 @@ export const SOLUTIONS: Solution[] = [
       ],
     },
     proof: [
-      { name: "Alix AI agent", detail: "The rules first sales and recruiter fit agent on this site: scope estimates, JD and brief fit checks and booking in Italy time and UTC.", href: "/work/alix-ai-agent" },
-      { name: "Quantiva HQ", detail: "Market news turned into AI trading signals, AI strategies and an AI insights feed in a live trading app.", href: "/work/quantiva-hq" },
-      { name: "AtCare", detail: "AI clinical notes for providers inside patient and provider telemedicine apps.", href: "/work/atcare-telemedicine" },
+      { name: "Alix AI agent", detail: "The rules first sales and recruiter fit agent on this site: scope estimates, JD and brief fit checks and booking in Italy time and UTC.", href: "/work/alix-ai-agent", links: ALIX_LINKS },
+      { name: "Quantiva HQ", detail: "Market news turned into AI trading signals, AI strategies and an AI insights feed in a live trading app.", href: "/work/quantiva-hq", ...fromProject("quantiva-hq") },
+      { name: "AtCare", detail: "AI clinical notes for providers inside patient and provider telemedicine apps.", href: "/work/atcare-telemedicine", ...ATCARE },
     ],
     adaptability: [
       { niche: "Real estate", mapsTo: "A lead agent that qualifies buyers, books viewings and syncs every lead to a CRM" },
@@ -138,11 +170,12 @@ export const SOLUTIONS: Solution[] = [
       ],
     },
     proof: [
-      { name: "Quantiva HQ", detail: "Live crypto and stock trading app on Google Play and the App Store.", href: "/work/quantiva-hq" },
-      { name: "AtCare", detail: "Patient and provider telemedicine apps with Agora real time video and voice.", href: "/work/atcare-telemedicine" },
-      { name: "TezTar", detail: "Three role delivery app with live map tracking, built with React Native and Firebase.", href: "/work/teztar-delivery" },
-      { name: "VendrVille", detail: "Local vendor and event discovery app on Google Play and the App Store." },
-      { name: "MD Scents", detail: "Flutter luxury perfume shopping app on Google Play." },
+      { name: "Quantiva HQ", detail: "Live crypto and stock trading app on Google Play and the App Store.", href: "/work/quantiva-hq", ...fromProject("quantiva-hq") },
+      { name: "AtCare", detail: "Patient and provider telemedicine apps with Agora real time video and voice.", href: "/work/atcare-telemedicine", ...ATCARE },
+      { name: "TezTar", detail: "Three role delivery app with live map tracking, built with React Native and Firebase.", href: "/work/teztar-delivery", ...fromProject("teztar") },
+      { name: "VendrVille", detail: "Local vendor and event discovery app on Google Play and the App Store.", ...fromProject("vendrville") },
+      { name: "MD Scents", detail: "Flutter luxury perfume shopping app on Google Play.", ...fromProject("md-scents") },
+      TRIPPY,
     ],
     adaptability: [
       { niche: "Fitness and wellness", mapsTo: "Class booking, subscriptions and in app purchases" },
@@ -183,10 +216,10 @@ export const SOLUTIONS: Solution[] = [
       ],
     },
     proof: [
-      { name: "Trenndi", detail: "Live ecommerce storefront for home living, beauty and kitchen products, built with React and Vite." },
-      { name: "ShoesZilla", detail: "WooCommerce shoe store with filtering, secure checkout and inventory and order management." },
-      { name: "Marhaba Perfume Store", detail: "WooCommerce perfume store with category browsing, wishlist and account dashboard." },
-      { name: "DF Detailing", detail: "Bilingual English and Dutch website for an auto detailing studio in Belgium." },
+      { name: "Trenndi", detail: "Live ecommerce storefront for home living, beauty and kitchen products, built with React and Vite.", ...fromProject("trenndi") },
+      { name: "ShoesZilla", detail: "WooCommerce shoe store with filtering, secure checkout and inventory and order management.", ...fromProject("shoeszilla") },
+      { name: "Marhaba Perfume Store", detail: "WooCommerce perfume store with category browsing, wishlist and account dashboard.", ...fromProject("marhaba") },
+      { name: "DF Detailing", detail: "Bilingual English and Dutch website for an auto detailing studio in Belgium.", ...fromProject("df-detailing") },
     ],
     honestNote:
       "Public case studies here are custom React builds and WordPress or WooCommerce stores. Shopify and Wix work covers storefront setup, theme customization and integrations rather than published case studies.",
@@ -229,9 +262,9 @@ export const SOLUTIONS: Solution[] = [
       ],
     },
     proof: [
-      { name: "TezTar", detail: "Shop dashboard for products and orders, rider assignment and three role access.", href: "/work/teztar-delivery" },
+      { name: "TezTar", detail: "Shop dashboard for products and orders, rider assignment and three role access.", href: "/work/teztar-delivery", ...fromProject("teztar") },
       { name: "Custom CRMs and admin panels", detail: "Clients, sales, tickets and reports in one place, with backend integrations; one of Ali's three focus areas." },
-      { name: "Alix", detail: "Lead capture, scope and fit context delivered straight to email with booking details.", href: "/work/alix-ai-agent" },
+      { name: "Alix", detail: "Lead capture, scope and fit context delivered straight to email with booking details.", href: "/work/alix-ai-agent", links: ALIX_LINKS },
     ],
     adaptability: [
       { niche: "Real estate agencies", mapsTo: "Listings, lead pipeline, viewings calendar and agent roles" },
@@ -265,17 +298,17 @@ export const SOLUTIONS: Solution[] = [
       columns: ["Building block", "What it covers", "Proven in"],
       rows: [
         ["Catalog and search", "Listings, categories and filters", "Trenndi, MD Scents and the ecommerce stores"],
-        ["Booking and scheduling", "Dates, appointments and confirmations", "Beauty services and travel booking apps"],
+        ["Booking and scheduling", "Dates, appointments and confirmations", "The beauty services booking app and Trippy"],
         ["Live tracking", "GPS maps and live order status", "TezTar"],
         ["Multi role flows", "Customer, shop or vendor, rider or driver", "TezTar's three role system"],
         ["Payments", "Checkout and wallets", "Stripe and PayPal booking app, fantasy sports wallet"],
       ],
     },
     proof: [
-      { name: "TezTar", detail: "Customers, riders and shop owners on one platform with live map tracking and delivery proof.", href: "/work/teztar-delivery" },
-      { name: "VendrVille", detail: "Discovery of local vendors, events and nearby mobile businesses." },
+      { name: "TezTar", detail: "Customers, riders and shop owners on one platform with live map tracking and delivery proof.", href: "/work/teztar-delivery", ...fromProject("teztar") },
+      { name: "VendrVille", detail: "Discovery of local vendors, events and nearby mobile businesses.", ...fromProject("vendrville") },
       { name: "Beauty services booking app", detail: "Flutter app with service selection, appointments and Stripe and PayPal payments." },
-      { name: "Travel booking app", detail: "Flutter app for travel packages with location tracking and a payment gateway." },
+      TRIPPY,
     ],
     adaptability: [
       { niche: "Car rental", mapsTo: "Vehicle catalog, date range booking, Stripe deposits, handover photos and a fleet admin" },
@@ -335,10 +368,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { niche: "Forex or commodities", mapsTo: "The same live charting, signals and action log" },
       { niche: "Investment research", mapsTo: "News driven AI summaries and signal feeds" },
     ],
-    links: [
-      { label: "Google Play", url: PLAY_QUANTIVA },
-      { label: "App Store", url: IOS_QUANTIVA },
-    ],
+    ...fromProject("quantiva-hq"),
     faqs: [
       { q: "Is Quantiva HQ live?", a: "Yes. Quantiva HQ is live on Google Play and the App Store." },
       { q: "How does Quantiva HQ generate trading signals?", a: "It reads market news and turns it into trading signals and AI strategies, surfaced in an AI insights feed alongside the portfolio." },
@@ -387,7 +417,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { niche: "Recruiting", mapsTo: "Explainable candidate and role screening" },
       { niche: "Ecommerce", mapsTo: "A catalog grounded shopping assistant" },
     ],
-    links: [],
+    links: ALIX_LINKS,
     faqs: [
       { q: "Is Alix an autonomous agent?", a: "No, by design. Code decides routing, bookings and fit tiers, and a language model only rewords text. That boundary is what makes it safe to put in front of real clients and recruiters." },
       { q: "Does Alix work without an AI API key?", a: "Yes. The rules engine answers from site data, runs the scope estimator and fit check, and completes bookings on its own. A Gemini or OpenAI key only improves wording." },
@@ -435,6 +465,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { niche: "Veterinary or wellness", mapsTo: "Two sided consult apps on the same model" },
     ],
     links: [],
+    ...ATCARE,
     faqs: [
       { q: "What is AtCare?", a: "AtCare is a telemedicine product with separate apps for patients and providers, built around real time video and voice consultations and AI clinical notes." },
       { q: "Which technology powers AtCare's video and voice?", a: "Agora, which provides the real time video and voice layer for consultations between patients and providers." },
@@ -481,7 +512,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { niche: "Pharmacy", mapsTo: "Order verification with OTP and photo proof" },
       { niche: "Car rental", mapsTo: "Vehicle handover with OTP and photo check in and check out" },
     ],
-    links: [],
+    ...fromProject("teztar"),
     faqs: [
       { q: "What is TezTar?", a: "TezTar is an on demand delivery platform where customers, riders and shop owners each have their own flows, connected in real time." },
       { q: "How does live tracking work in TezTar?", a: "Rider location and order status update in real time on a live map in the customer app, with push notifications for each status change." },
@@ -511,3 +542,90 @@ export const PROJECT_TO_CASE: Record<string, string> = {
   "quantiva-hq": "quantiva-hq",
   teztar: "teztar-delivery",
 };
+
+/* ============================================================ ENGAGEMENTS
+   Three ways to work together, so clients and recruiters can place
+   themselves quickly. No prices, rates or durations: scope and quote are
+   confirmed on a call. Proof points only reference shipped work and Ali's
+   own stated roles. */
+
+export type Engagement = {
+  slug: string;
+  name: string;
+  /** One line: what this track delivers. */
+  promise: string;
+  bestFor: string;
+  includes: string[];
+  /** Grounded proof, linked where a page exists. */
+  proof: Array<{ name: string; href?: string }>;
+  /** Where to read more. */
+  learnMore: { label: string; href: string };
+  /** Prefill for Alix's Fit / Brief Check. */
+  fitBrief: string;
+};
+
+export const ENGAGEMENTS: Engagement[] = [
+  {
+    slug: "mvp-sprint",
+    name: "Zero to One MVP Sprint",
+    promise:
+      "A new mobile app, web storefront or SaaS product taken from discovery and wireframes to a live App Store, Google Play or production web launch.",
+    bestFor: "Founders and teams with a new product to launch",
+    includes: [
+      "Discovery call and written scope",
+      "Sitemap, wireframes and UI system",
+      "Full stack build with QA",
+      "Store submission or production deploy, then handover",
+    ],
+    proof: [
+      { name: "Quantiva HQ, live on both stores", href: "/work/quantiva-hq" },
+      { name: "VendrVille" },
+      { name: "Trenndi" },
+    ],
+    learnMore: { label: "Hybrid & Mobile Apps", href: "/solutions/mobile-hybrid-apps" },
+    fitBrief:
+      "Engagement: Zero to One MVP Sprint. We want to take a new (mobile app, web storefront or SaaS product) from discovery and wireframes to a live (App Store, Google Play or web) launch. Core features: (list them). Users: (who).",
+  },
+  {
+    slug: "ai-automation",
+    name: "AI Agent & Workflow Automation",
+    promise:
+      "Grounded AI assistants, RAG knowledge engines, lead and fit analyzers, and automated booking or CRM pipelines, built rules first with strict guardrails.",
+    bestFor: "Businesses with a workflow worth automating",
+    includes: [
+      "Workflow mapping and guardrail design",
+      "Grounding on your own documents and data",
+      "Booking, email and CRM integrations",
+      "Rules first fallbacks when a model is down",
+    ],
+    proof: [
+      { name: "Alix on this site, public source", href: "/work/alix-ai-agent" },
+      { name: "Quantiva HQ AI signals", href: "/work/quantiva-hq" },
+      { name: "AtCare AI clinical notes", href: "/work/atcare-telemedicine" },
+    ],
+    learnMore: { label: "AI Agents & Automation", href: "/solutions/ai-agents-automation" },
+    fitBrief:
+      "Engagement: AI Agent & Workflow Automation. We want a grounded AI assistant or automation that handles (describe the workflow), answers from our data in (sources) and connects to (booking, email or CRM tools).",
+  },
+  {
+    slug: "engineering-partner",
+    name: "Dedicated Senior Engineering Partner",
+    promise:
+      "Ongoing full stack, Flutter, Next.js and systems architecture ownership for startups, product teams and agencies.",
+    bestFor: "Startups, product teams and agencies that need senior capacity",
+    includes: [
+      "Architecture decisions and code ownership",
+      "Feature delivery across mobile, web and backend",
+      "Code reviews, releases and technical guidance",
+      "Works inside your tools and sprint rhythm",
+    ],
+    proof: [
+      { name: "4+ years shipping production apps" },
+      { name: "Team Lead and Senior Flutter roles", href: "/#experience" },
+      { name: "Case studies", href: "/work" },
+    ],
+    learnMore: { label: "Experience", href: "/#experience" },
+    fitBrief:
+      "Engagement: Dedicated Senior Engineering Partner. We need ongoing senior ownership of (Flutter, Next.js, backend or architecture) for our (startup, product team or agency). Current stack: (list it). Main priorities: (list them).",
+  },
+];

@@ -21,7 +21,6 @@ export type ProjectLinks = {
   live?: string;
   playStore?: string;
   appStore?: string;
-  github?: string;
 };
 
 export type Project = {
@@ -37,6 +36,10 @@ export type Project = {
   features: string[];
   tech: string[];
   links: ProjectLinks;
+  /** Source repositories (lib/proof.ts). Only public ones ever render. */
+  repos?: readonly Repo[];
+  /** Client owned build: show the NDA status pill beside its links. */
+  nda?: boolean;
   /** Absent when the audit found no screenshots. */
   desktopImage?: string;
   fullImage?: string;
@@ -48,6 +51,8 @@ export type Project = {
   cursorTheme: "light" | "dark";
   featured: boolean;
 };
+
+import { REPOS, openRepos, proofStatus, storeLinks, type ProofLink, type Repo } from "@/lib/proof";
 
 const shots = (slug: string, opts: { mobile?: boolean } = {}) => ({
   desktopImage: `/portfolio/${slug}-desktop.webp`,
@@ -83,6 +88,7 @@ export const projects: Project[] = [
       playStore: "https://play.google.com/store/apps/details?id=com.quantivahq",
       appStore: "https://apps.apple.com/us/app/quantiva-hq/id6762023500",
     },
+    nda: true,
     /* Four store screenshots side by side; the mobile view scrolls them. */
     ...shots("quantiva-hq", { mobile: true }),
     cursorTheme: "dark",
@@ -135,6 +141,7 @@ export const projects: Project[] = [
     ],
     tech: ["WordPress", "Elementor", "PHP", "wpLingua"],
     links: { live: "https://dfdetailing.be/" },
+    nda: true,
     ...shots("df-detailing"),
     cursorTheme: "dark",
     featured: true,
@@ -149,6 +156,7 @@ export const projects: Project[] = [
     features: ["Perfume category browsing", "Brand and size discovery", "Premium shopping flow", "Mobile first experience"],
     tech: ["Flutter"],
     links: { playStore: "https://play.google.com/store/apps/details?id=com.mdscents.app" },
+    repos: REPOS.mdScents,
     /* Five real phone captures (home, featured picks, offers, profile, VIP
        club) laid side by side; the mobile view scrolls through all five. */
     ...shots("md-scents", { mobile: true }),
@@ -168,6 +176,7 @@ export const projects: Project[] = [
       playStore: "https://play.google.com/store/apps/details?id=com.vendrville.app",
       appStore: "https://apps.apple.com/us/app/vendrville/id6762909626",
     },
+    repos: REPOS.vendrville,
     /* Two real phone captures (map discovery, favourites) side by side. */
     ...shots("vendrville", { mobile: true }),
     cursorTheme: "dark",
@@ -190,7 +199,8 @@ export const projects: Project[] = [
       "Location based shop discovery",
     ],
     tech: ["React Native", "Firebase", "Node.js", "Google Maps API", "Push Notifications"],
-    links: { github: "https://github.com/alisiddiqui03/TezTar-Delivery-App" },
+    links: {},
+    repos: REPOS.teztar,
     ...shots("teztar"),
     cursorTheme: "light",
     featured: true,
@@ -213,6 +223,7 @@ export const projects: Project[] = [
     ],
     tech: ["WordPress", "WooCommerce", "PHP", "MySQL", "CSS"],
     links: { live: "https://shoeszilla.pk/" },
+    nda: true,
     ...shots("shoeszilla"),
     cursorTheme: "light",
     featured: true,
@@ -233,6 +244,7 @@ export const projects: Project[] = [
     ],
     tech: ["WordPress", "WooCommerce", "PHP", "MySQL", "CSS"],
     links: { live: "http://newmarhaba.com/" },
+    nda: true,
     ...shots("marhaba"),
     cursorTheme: "dark",
     featured: true,
@@ -255,6 +267,7 @@ export const projects: Project[] = [
     ],
     tech: ["WordPress", "WooCommerce", "PHP", "MySQL", "CSS"],
     links: { live: "https://thehijaab.com/" },
+    nda: true,
     ...shots("the-hijaab"),
     cursorTheme: "light",
     featured: true,
@@ -322,8 +335,12 @@ export const projects: Project[] = [
     featured: false,
   },
   {
-    slug: "traveling",
-    name: "Traveling App",
+    /* Merged 2026-12-12: the owner confirmed "Traveling App" and Trippy are
+       the same project, so this is its one canonical entry. Screenshots keep
+       their original traveling-* filenames. */
+    slug: "trippy",
+    name: "Trippy",
+    subtitle: "Travel & Booking App",
     category: "Mobile App",
     summary: "Mobile app for booking travel experiences with location tracking and payments.",
     description:
@@ -337,6 +354,7 @@ export const projects: Project[] = [
     ],
     tech: ["Flutter", "Firebase", "Google Maps", "Payment Gateway", "Dart"],
     links: {},
+    repos: REPOS.trippy,
     ...shots("traveling", { mobile: true }),
     cursorTheme: "light",
     featured: false,
@@ -377,6 +395,7 @@ export const projects: Project[] = [
     ],
     tech: ["WordPress", "WooCommerce", "PHP", "MySQL", "CSS"],
     links: {},
+    nda: true,
     ...shots("car-parts"),
     cursorTheme: "dark",
     featured: false,
@@ -399,7 +418,11 @@ export type PortfolioProject = {
   linkLabel?: string;
   /** Every other link the project has (e.g. App Store beside Play Store). */
   secondaryLinks?: { url: string; label: string }[];
-  /** Short lowercase kind of link, for the archive's right-hand column. */
+  /** Every openable link (site, stores, public repos) with short labels. */
+  proof: ProofLink[];
+  /** Honest status pill ("Client NDA · Walkthrough on Call"), when one applies. */
+  status?: string;
+  /** Short lowercase kind of the primary link, for the guide's pitch. */
   linkKind?: string;
   /** How `url` is printed. GitHub links show the profile, so a repository
       path (which may contain dashes) never appears as page text. */
@@ -421,33 +444,29 @@ export type PortfolioProject = {
   hasMobileShot?: boolean;
 };
 
-type ResolvedLink = { url: string; label: string; kind: string };
-
-/** All of a project's links, in order of what a visitor wants first. */
-export function projectLinks(links: ProjectLinks): ResolvedLink[] {
-  const all: Array<ResolvedLink | null> = [
-    links.live ? { url: links.live, label: "Visit Live Site", kind: "live" } : null,
-    links.playStore ? { url: links.playStore, label: "Get it on Google Play", kind: "play store" } : null,
-    links.appStore ? { url: links.appStore, label: "Download on the App Store", kind: "app store" } : null,
-    links.github ? { url: links.github, label: "View on GitHub", kind: "github" } : null,
-  ];
-  return all.filter((l): l is ResolvedLink => Boolean(l));
+/** Every openable link a project has: site and stores first, then public code. */
+export function projectProof(p: Pick<Project, "links" | "repos">): ProofLink[] {
+  return [...storeLinks(p.links), ...openRepos(p.repos)];
 }
 
 /** The printed form of a link: "shoeszilla.pk", "github.com/alisiddiqui03". */
-function displayUrl(link: ResolvedLink): string {
+function displayUrl(link: ProofLink): string {
   const bare = link.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
   return link.kind === "github" ? bare.split("/").slice(0, 2).join("/") : bare;
 }
 
-/** The best single link for a project. */
-export function primaryLink(links: ProjectLinks): ResolvedLink | null {
-  return projectLinks(links)[0] ?? null;
-}
+/** Lowercase kind for the guide's pitch: "live", "play store", "github". */
+const KIND_WORD: Record<ProofLink["kind"], string> = {
+  live: "live",
+  play: "play store",
+  ios: "app store",
+  github: "github",
+};
 
 /** Adapt an editorial `Project` into the flat shape the showcase surfaces use. */
 export function toPortfolioProject(p: Project): PortfolioProject {
-  const [link, ...rest] = projectLinks(p.links);
+  const proof = projectProof(p);
+  const [link, ...rest] = proof;
   return {
     slug: p.slug,
     name: p.name,
@@ -455,7 +474,9 @@ export function toPortfolioProject(p: Project): PortfolioProject {
     linkLabel: link?.label,
     secondaryLinks: rest.map(({ url, label }) => ({ url, label })),
     linkKind:
-      p.links.playStore && p.links.appStore ? "play store / app store" : link?.kind,
+      p.links.playStore && p.links.appStore ? "play store / app store" : link ? KIND_WORD[link.kind] : undefined,
+    proof,
+    status: proofStatus(p),
     displayUrl: link ? displayUrl(link) : undefined,
     category: p.category,
     summary: p.summary,

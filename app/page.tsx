@@ -18,6 +18,8 @@ import { Process } from "@/components/sections/Process";
 import { ResponsiveShowcase } from "@/components/sections/ResponsiveShowcase";
 import { Faq } from "@/components/sections/Faq";
 import { Contact } from "@/components/sections/Contact";
+import { WaysToWork } from "@/components/sections/WaysToWork";
+import { ProofWall } from "@/components/ProofWall";
 
 /**
  * The page.
@@ -62,11 +64,17 @@ export default function Home() {
           {/* 06 — how this usually goes */}
           <Process />
 
+          {/* 06b — proof wall: client video review, IG reactions, shipped apps */}
+          <ProofWall />
+
           {/* 07 — craft, on real work (renders once real captures exist) */}
           <ResponsiveShowcase />
 
           {/* 08 — four questions */}
           <Faq />
+
+          {/* 08b — three engagement tracks, right before the closing ask */}
+          <WaysToWork />
 
           {/* 09 — near-black moment */}
           <Contact />

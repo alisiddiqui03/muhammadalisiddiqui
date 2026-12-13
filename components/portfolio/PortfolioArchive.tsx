@@ -17,6 +17,7 @@ import { useMediaQuery, TOUCH_PREVIEW_QUERY } from "@/lib/useMediaQuery";
 import type { PortfolioProject } from "@/data/projects";
 import { CASE_STUDIES, PROJECT_TO_CASE } from "@/lib/seo/catalog";
 import { AmbientDepth } from "@/components/ui/AmbientDepth";
+import { ProofLinks } from "@/components/proof/ProofLinks";
 
 /**
  * The archive — every project, as type.
@@ -162,7 +163,10 @@ export function PortfolioArchive() {
                 const drawerOpen = touch && openRow === i;
                 const kinds = (p.year ?? p.linkKind ?? "").split(" / ").filter(Boolean);
                 return (
-                <li key={p.slug} className="border-b border-white/20">
+                <li
+                  key={p.slug}
+                  className="border-b border-white/20 md:grid md:grid-cols-12 md:items-center md:gap-x-6"
+                >
                   <button
                     type="button"
                     onPointerEnter={(e) => {
@@ -185,7 +189,7 @@ export function PortfolioArchive() {
                     aria-expanded={touch ? drawerOpen : undefined}
                     aria-controls={touch ? `archive-drawer-${p.slug}` : undefined}
                     aria-label={`${p.name}, ${p.category}${p.year ? `, ${p.year}` : ""}. ${touch ? (drawerOpen ? "Hide preview." : "Show preview.") : "Open preview."}`}
-                    className="group grid w-full grid-cols-12 items-baseline gap-x-4 gap-y-1 py-[clamp(0.95rem,1.9vh,1.5rem)] text-left md:gap-6"
+                    className="group grid w-full grid-cols-12 items-baseline gap-x-4 gap-y-1 py-[clamp(0.95rem,1.9vh,1.5rem)] text-left md:col-span-12 md:grid-cols-subgrid md:gap-x-6 lg:col-span-8"
                   >
                     <span
                       className={cx(
@@ -199,7 +203,7 @@ export function PortfolioArchive() {
 
                     <span
                       className={cx(
-                        "col-span-10 flex min-w-0 items-center justify-between gap-3 text-[clamp(1.15rem,2.2vw,1.9rem)] tracking-[-0.025em] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:col-span-5",
+                        "col-span-10 flex min-w-0 items-center justify-between gap-3 text-[clamp(1.15rem,2.2vw,1.9rem)] tracking-[-0.025em] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:col-span-4",
                         hover === i || drawerOpen ? "translate-x-2 font-medium" : "text-paper/90",
                       )}
                       style={hover === i || drawerOpen ? { color: ROW_HUES[i % 4] } : undefined}
@@ -238,12 +242,21 @@ export function PortfolioArchive() {
                       ))}
                     </span>
 
-                    <span className="t-meta tnum hidden text-paper/45 md:col-span-3 md:block md:whitespace-nowrap md:text-right">
-                      {/* No years were recorded, so the column carries the
-                          kind of link instead — real data, never a guess. */}
-                      {p.year ?? p.linkKind ?? ""}
-                    </span>
                   </button>
+
+                  {/* Openable proof, beside the row rather than inside its
+                      button: live site, stores, public code, case study, or
+                      the honest status pill. Phones get the same set in the
+                      tap drawer. */}
+                  <ProofLinks
+                    links={p.proof}
+                    status={p.status}
+                    caseHref={PROJECT_TO_CASE[p.slug] ? `/work/${PROJECT_TO_CASE[p.slug]}` : undefined}
+                    tone="dark"
+                    size="sm"
+                    label={`${p.name} proof links`}
+                    className="hidden gap-1.5 md:col-span-11 md:col-start-2 md:-mt-1 md:flex md:pb-4 lg:col-span-4 lg:col-start-auto lg:mt-0 lg:justify-end lg:py-3"
+                  />
 
                   <AnimatePresence initial={false}>
                     {drawerOpen ? (
@@ -254,7 +267,7 @@ export function PortfolioArchive() {
                         animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
                         exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
                         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                        className="overflow-hidden"
+                        className="overflow-hidden md:col-span-12"
                       >
                         <ProjectDrawer p={p} onCaseStudy={(el) => openAt(i, el)} />
                       </motion.div>
@@ -446,40 +459,24 @@ function ProjectDrawer({
           </ul>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          {p.url ? (
-            <a
-              href={p.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-paper px-5 text-[0.92rem] font-medium text-ink transition-colors hover:bg-lime"
-            >
-              {p.linkLabel && p.linkKind !== "live" ? p.linkLabel : "Open Live Project"}
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          ) : null}
+        <ProofLinks
+          links={p.proof}
+          status={p.status}
+          caseHref={PROJECT_TO_CASE[p.slug] ? `/work/${PROJECT_TO_CASE[p.slug]}` : undefined}
+          tone="dark"
+          label={`${p.name} proof links`}
+          className="mt-5 md:hidden"
+        />
+
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={(e) => onCaseStudy(e.currentTarget)}
-            className={cx(
-              "inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[0.92rem] font-medium transition-colors",
-              p.url
-                ? "border border-white/25 text-paper hover:border-paper"
-                : "bg-paper text-ink hover:bg-lime",
-            )}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-paper px-5 text-[0.92rem] font-medium text-ink transition-colors hover:bg-lime"
           >
             Full Preview
             <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
-          {PROJECT_TO_CASE[p.slug] ? (
-            <a
-              href={`/work/${PROJECT_TO_CASE[p.slug]}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 text-[0.92rem] font-medium text-paper transition-colors hover:border-paper"
-            >
-              Read Case Study
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          ) : null}
         </div>
       </div>
     </div>
